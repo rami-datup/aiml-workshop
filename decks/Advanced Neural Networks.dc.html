@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+
+</head>
+<body>
+<x-dc>
+
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>* { box-sizing: border-box; }</style>
+</helmet>
+
+<x-import component-from-global-scope="deck-stage" from="./deck-stage.js" width="1920" height="1080" hint-size="100%,100%" data-uneditable="">
+
+<!-- ═══ 01 · TITLE ═══ -->
+<section data-label="01 · Title" data-screen-label="01" data-speaker-notes="Welcome to Advanced Neural Networks — part of the Machine Learning course at Universidad Sergio Arboleda. We cover five architecture families and three landmark research papers." style="width:100%;height:100%;background:#1b1a17;color:#f3efe7;font-family:'Archivo',sans-serif;padding:72px 100px;display:flex;flex-direction:column;justify-content:center;position:relative">
+  <div style="display:flex;gap:14px;margin-bottom:52px">
+    <span style="background:#c0573a;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.05em;padding:10px 24px;border-radius:8px">MACHINE LEARNING</span>
+    <span style="border:2px solid #2e2820;color:#6f6757;font-family:'Space Grotesk',sans-serif;font-weight:500;font-size:24px;letter-spacing:.10em;padding:9px 22px;border-radius:8px">ADVANCED NEURAL NETWORKS</span>
+  </div>
+  <h1 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:124px;line-height:.92;letter-spacing:-.03em;margin:0 0 44px">Advanced<br>Neural<br>Networks</h1>
+  <p style="font-size:34px;line-height:1.55;color:#7a7060;max-width:1100px">CNNs · RNNs · Transformers · Generative Models · Object Detection — plus Attention, Nested Learning &amp; TFT.</p>
+  <div style="position:absolute;bottom:72px;left:100px;right:100px;display:flex;justify-content:space-between;align-items:flex-end">
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:24px;color:#4a4438;line-height:1.65">
+      <span style="display:block">Universidad Sergio Arboleda</span>
+      <span style="font-family:'Archivo',sans-serif;font-size:24px;color:#3a3028">Maestría en Analítica y Gerencia de Datos</span>
+    </div>
+    <div style="width:120px;height:6px;background:#c0573a;border-radius:3px"></div>
+  </div>
+</section>
+
+<!-- ═══ 02 · AGENDA ═══ -->
+<section data-label="02 · Agenda" data-screen-label="02" data-speaker-notes="Four blocks today: the architecture landscape covering five families, then three landmark papers that each pushed the field forward." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:72px 100px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:14px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:10px 22px;border-radius:8px">ADVANCED NEURAL NETWORKS</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.16em;color:#a99e8a;font-weight:500">TODAY</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:64px;line-height:1.0;letter-spacing:-.03em;margin:0 0 28px">Agenda</h2>
+  <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:24px">
+    <div style="background:#fbf9f4;border:2px solid #e2dac8;border-radius:16px;padding:40px 44px;display:flex;flex-direction:column;gap:14px">
+      <span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:24px;color:#c0573a">01</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:44px;line-height:.95;color:#1b1a17">Architecture<br>Landscape</span>
+      <span style="font-size:26px;color:#a99e8a;line-height:1.4">CNNs · RNNs · Transformers<br>Generative · Detection</span>
+    </div>
+    <div style="background:#fbf9f4;border:2px solid #e2dac8;border-radius:16px;padding:40px 44px;display:flex;flex-direction:column;gap:14px">
+      <span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:24px;color:#c0573a">02</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:44px;line-height:.95;color:#1b1a17">Attention Is<br>All You Need</span>
+      <span style="font-size:26px;color:#a99e8a;line-height:1.4">Vaswani et al., 2017</span>
+    </div>
+    <div style="background:#fbf9f4;border:2px solid #e2dac8;border-radius:16px;padding:40px 44px;display:flex;flex-direction:column;gap:14px">
+      <span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:24px;color:#c0573a">03</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:44px;line-height:.95;color:#1b1a17">Nested<br>Learning</span>
+      <span style="font-size:26px;color:#a99e8a;line-height:1.4">Behrouz et al. · Google Research</span>
+    </div>
+    <div style="background:#fbf9f4;border:2px solid #e2dac8;border-radius:16px;padding:40px 44px;display:flex;flex-direction:column;gap:14px">
+      <span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:24px;color:#c0573a">04</span>
+      <span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:44px;line-height:.95;color:#1b1a17">Temporal Fusion<br>Transformer</span>
+      <span style="font-size:26px;color:#a99e8a;line-height:1.4">Lim et al. · Google Cloud AI</span>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:14px;margin-top:20px">
+    <span style="letter-spacing:.08em">ADVANCED NEURAL NETWORKS</span>
+    <span>02 / 18</span>
+  </div>
+</section>
+
+<!-- ═══ 03 · ARCHITECTURE LANDSCAPE OVERVIEW ═══ -->
+<section data-label="03 · Architecture Landscape" data-screen-label="03" data-speaker-notes="Five families have emerged, each encoding a different assumption about the world: spatial locality (CNNs), sequential order (RNNs), global attention (Transformers), data distributions (Generative), spatial precision (Detection)." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:60px 100px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:14px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:10px 22px;border-radius:8px">ADVANCED NEURAL NETWORKS</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.16em;color:#a99e8a;font-weight:500">OVERVIEW</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:60px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">Architecture Landscape</h2>
+  <p style="font-size:27px;color:#6f6757;margin:0 0 16px;line-height:1.4">Five specialized families — each built for different data types, tasks, and inductive biases.</p>
+  <div style="flex:1;background-image:url(&quot;media/advanced-nn/image-01.png&quot;);background-size:contain;background-repeat:no-repeat;background-position:center;border-radius:14px;background-color:#fff;border:2px solid #e2dac8"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:12px;margin-top:14px">
+    <span style="letter-spacing:.08em">ADVANCED NEURAL NETWORKS</span>
+    <span>03 / 18</span>
+  </div>
+</section>
+
+<!-- ═══ 04 · CNNs ═══ -->
+<section data-label="04 · Convolutional Neural Networks" data-screen-label="04" data-speaker-notes="CNNs exploit spatial locality: a filter that detects an edge top-left is equally useful bottom-right. Shared weights + pooling compress spatial information progressively. LeNet proved the concept; AlexNet's 2012 ImageNet win launched the deep learning era." style="width:100%;height:100%;background:#1b1a17;color:#f3efe7;font-family:'Archivo',sans-serif;display:flex;flex-direction:column">
+  <div style="height:96px;flex-shrink:0;padding:0 72px;display:flex;align-items:center;gap:14px;border-bottom:2px solid #2a2520">
+    <span style="background:#c0573a;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.05em;padding:10px 24px;border-radius:8px">MACHINE LEARNING</span>
+    <span style="border:2px solid #2e2820;color:#6f6757;font-family:'Space Grotesk',sans-serif;font-weight:500;font-size:24px;letter-spacing:.10em;padding:9px 22px;border-radius:8px">ADVANCED NEURAL NETWORKS</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.12em;color:#4a4438;font-weight:500">CNNs</span>
+  </div>
+  <div style="flex:1;display:flex;min-height:0">
+    <div style="width:460px;flex-shrink:0;padding:44px 52px;display:flex;flex-direction:column;justify-content:center;gap:22px;border-right:2px solid #2a2520">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:600;letter-spacing:.1em;color:#c0573a">SPATIAL LOCALITY</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:90px;line-height:.88;letter-spacing:-.03em">CNNs</div>
+      <div style="font-size:27px;color:#7a7060;line-height:1.55">Shared-weight filters detect local patterns at every position — translation invariance by design.</div>
+      <div style="height:2px;background:#2a2520"></div>
+      <div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:600;letter-spacing:.1em;color:#c0573a;margin-bottom:8px">KEY MODELS</div>
+        <div style="font-size:25px;color:#4a4438;line-height:1.65">LeNet · AlexNet · VGG<br>ResNet · EfficientNet</div>
+      </div>
+    </div>
+    <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:24px 40px">
+      <svg sc-camel-view-box="0 0 880 310" style="width:100%;height:100%" xmlns="http://www.w3.org/2000/svg">
+        <defs><marker id="ah04" sc-camel-marker-width="8" sc-camel-marker-height="6" sc-camel-ref-x="7" sc-camel-ref-y="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#3a3028"></polygon></marker></defs>
+        <text x="124" y="22" font-family="Space Grotesk,sans-serif" font-size="18" fill="#6f6757" text-anchor="middle" letter-spacing="3">INPUT</text>
+        <rect x="0" y="36" width="38" height="38" rx="2" fill="#252015"></rect><rect x="42" y="36" width="38" height="38" rx="2" fill="#252015"></rect><rect x="84" y="36" width="38" height="38" rx="2" fill="#252015"></rect><rect x="126" y="36" width="38" height="38" rx="2" fill="#252015"></rect><rect x="168" y="36" width="38" height="38" rx="2" fill="#252015"></rect><rect x="210" y="36" width="38" height="38" rx="2" fill="#252015"></rect>
+        <rect x="0" y="78" width="38" height="38" rx="2" fill="#252015"></rect><rect x="42" y="78" width="38" height="38" rx="2" fill="#c0573a"></rect><rect x="84" y="78" width="38" height="38" rx="2" fill="#c0573a"></rect><rect x="126" y="78" width="38" height="38" rx="2" fill="#c0573a"></rect><rect x="168" y="78" width="38" height="38" rx="2" fill="#3a2018"></rect><rect x="210" y="78" width="38" height="38" rx="2" fill="#252015"></rect>
+        <rect x="0" y="120" width="38" height="38" rx="2" fill="#252015"></rect><rect x="42" y="120" width="38" height="38" rx="2" fill="#c0573a"></rect><rect x="84" y="120" width="38" height="38" rx="2" fill="#252015"></rect><rect x="126" y="120" width="38" height="38" rx="2" fill="#252015"></rect><rect x="168" y="120" width="38" height="38" rx="2" fill="#252015"></rect><rect x="210" y="120" width="38" height="38" rx="2" fill="#252015"></rect>
+        <rect x="0" y="162" width="38" height="38" rx="2" fill="#252015"></rect><rect x="42" y="162" width="38" height="38" rx="2" fill="#c0573a"></rect><rect x="84" y="162" width="38" height="38" rx="2" fill="#c0573a"></rect><rect x="126" y="162" width="38" height="38" rx="2" fill="#252015"></rect><rect x="168" y="162" width="38" height="38" rx="2" fill="#252015"></rect><rect x="210" y="162" width="38" height="38" rx="2" fill="#252015"></rect>
+        <rect x="0" y="204" width="38" height="38" rx="2" fill="#252015"></rect><rect x="42" y="204" width="38" height="38" rx="2" fill="#c0573a"></rect><rect x="84" y="204" width="38" height="38" rx="2" fill="#252015"></rect><rect x="126" y="204" width="38" height="38" rx="2" fill="#252015"></rect><rect x="168" y="204" width="38" height="38" rx="2" fill="#252015"></rect><rect x="210" y="204" width="38" height="38" rx="2" fill="#252015"></rect>
+        <rect x="0" y="246" width="38" height="38" rx="2" fill="#252015"></rect><rect x="42" y="246" width="38" height="38" rx="2" fill="#c0573a"></rect><rect x="84" y="246" width="38" height="38" rx="2" fill="#c0573a"></rect><rect x="126" y="246" width="38" height="38" rx="2" fill="#c0573a"></rect><rect x="168" y="246" width="38" height="38" rx="2" fill="#3a2018"></rect><rect x="210" y="246" width="38" height="38" rx="2" fill="#252015"></rect>
+        <rect x="-1" y="35" width="124" height="124" rx="4" fill="rgba(192,87,58,.15)" stroke="#c0573a" stroke-width="2.5"></rect>
+        <text x="60" y="29" font-family="Space Grotesk,sans-serif" font-size="16" fill="#c0573a" text-anchor="middle">3×3 filter</text>
+        <text x="124" y="298" font-family="Space Grotesk,sans-serif" font-size="16" fill="#4a4438" text-anchor="middle">6×6 image</text>
+        <line x1="254" y1="160" x2="294" y2="160" stroke="#3a3028" stroke-width="2" marker-end="url(#ah04)"></line>
+        <text x="274" y="150" font-family="Space Grotesk,sans-serif" font-size="15" fill="#c0573a" font-weight="600" text-anchor="middle">CONV</text>
+        <g transform="translate(330,86)" opacity="0.38"><rect x="0" y="0" width="28" height="28" rx="2" fill="#3a6050"></rect><rect x="32" y="0" width="28" height="28" rx="2" fill="#5a8060"></rect><rect x="64" y="0" width="28" height="28" rx="2" fill="#3a6050"></rect><rect x="96" y="0" width="28" height="28" rx="2" fill="#1a3020"></rect><rect x="0" y="32" width="28" height="28" rx="2" fill="#5a8060"></rect><rect x="32" y="32" width="28" height="28" rx="2" fill="#7aaa80"></rect><rect x="64" y="32" width="28" height="28" rx="2" fill="#5a8060"></rect><rect x="96" y="32" width="28" height="28" rx="2" fill="#3a6050"></rect><rect x="0" y="64" width="28" height="28" rx="2" fill="#1a3020"></rect><rect x="32" y="64" width="28" height="28" rx="2" fill="#3a6050"></rect><rect x="64" y="64" width="28" height="28" rx="2" fill="#252015"></rect><rect x="96" y="64" width="28" height="28" rx="2" fill="#1a3020"></rect><rect x="0" y="96" width="28" height="28" rx="2" fill="#252015"></rect><rect x="32" y="96" width="28" height="28" rx="2" fill="#1a3020"></rect><rect x="64" y="96" width="28" height="28" rx="2" fill="#252015"></rect><rect x="96" y="96" width="28" height="28" rx="2" fill="#252015"></rect></g>
+        <g transform="translate(318,98)" opacity="0.62"><rect x="0" y="0" width="28" height="28" rx="2" fill="#3a2e50"></rect><rect x="32" y="0" width="28" height="28" rx="2" fill="#6a5a80"></rect><rect x="64" y="0" width="28" height="28" rx="2" fill="#8a70a0"></rect><rect x="96" y="0" width="28" height="28" rx="2" fill="#3a2e50"></rect><rect x="0" y="32" width="28" height="28" rx="2" fill="#6a5a80"></rect><rect x="32" y="32" width="28" height="28" rx="2" fill="#a090c0"></rect><rect x="64" y="32" width="28" height="28" rx="2" fill="#8a70a0"></rect><rect x="96" y="32" width="28" height="28" rx="2" fill="#6a5a80"></rect><rect x="0" y="64" width="28" height="28" rx="2" fill="#3a2e50"></rect><rect x="32" y="64" width="28" height="28" rx="2" fill="#3a2e50"></rect><rect x="64" y="64" width="28" height="28" rx="2" fill="#252015"></rect><rect x="96" y="64" width="28" height="28" rx="2" fill="#252015"></rect><rect x="0" y="96" width="28" height="28" rx="2" fill="#252015"></rect><rect x="32" y="96" width="28" height="28" rx="2" fill="#252015"></rect><rect x="64" y="96" width="28" height="28" rx="2" fill="#252015"></rect><rect x="96" y="96" width="28" height="28" rx="2" fill="#252015"></rect></g>
+        <g transform="translate(306,110)"><rect x="0" y="0" width="28" height="28" rx="2" fill="#252015"></rect><rect x="32" y="0" width="28" height="28" rx="2" fill="#5a3a20"></rect><rect x="64" y="0" width="28" height="28" rx="2" fill="#c0573a"></rect><rect x="96" y="0" width="28" height="28" rx="2" fill="#5a3a20"></rect><rect x="0" y="32" width="28" height="28" rx="2" fill="#5a3a20"></rect><rect x="32" y="32" width="28" height="28" rx="2" fill="#c0573a"></rect><rect x="64" y="32" width="28" height="28" rx="2" fill="#d97040"></rect><rect x="96" y="32" width="28" height="28" rx="2" fill="#c0573a"></rect><rect x="0" y="64" width="28" height="28" rx="2" fill="#7a4030"></rect><rect x="32" y="64" width="28" height="28" rx="2" fill="#c0573a"></rect><rect x="64" y="64" width="28" height="28" rx="2" fill="#5a3a20"></rect><rect x="96" y="64" width="28" height="28" rx="2" fill="#252015"></rect><rect x="0" y="96" width="28" height="28" rx="2" fill="#252015"></rect><rect x="32" y="96" width="28" height="28" rx="2" fill="#252015"></rect><rect x="64" y="96" width="28" height="28" rx="2" fill="#252015"></rect><rect x="96" y="96" width="28" height="28" rx="2" fill="#252015"></rect></g>
+        <text x="430" y="22" font-family="Space Grotesk,sans-serif" font-size="18" fill="#6f6757" text-anchor="middle" letter-spacing="3">FEATURES</text>
+        <text x="430" y="298" font-family="Space Grotesk,sans-serif" font-size="16" fill="#4a4438" text-anchor="middle">4×4 × 32ch</text>
+        <line x1="456" y1="160" x2="496" y2="160" stroke="#3a3028" stroke-width="2" marker-end="url(#ah04)"></line>
+        <text x="476" y="150" font-family="Space Grotesk,sans-serif" font-size="15" fill="#c0573a" font-weight="600" text-anchor="middle">POOL</text>
+        <text x="558" y="22" font-family="Space Grotesk,sans-serif" font-size="18" fill="#6f6757" text-anchor="middle" letter-spacing="3">MAX POOL</text>
+        <rect x="502" y="101" width="56" height="56" rx="4" fill="#c0573a"></rect>
+        <rect x="562" y="101" width="56" height="56" rx="4" fill="#7a4030"></rect>
+        <rect x="502" y="163" width="56" height="56" rx="4" fill="#5a3020"></rect>
+        <rect x="562" y="163" width="56" height="56" rx="4" fill="#3a2018"></rect>
+        <text x="558" y="298" font-family="Space Grotesk,sans-serif" font-size="16" fill="#4a4438" text-anchor="middle">2×2</text>
+        <line x1="624" y1="160" x2="664" y2="160" stroke="#3a3028" stroke-width="2" marker-end="url(#ah04)"></line>
+        <text x="644" y="150" font-family="Space Grotesk,sans-serif" font-size="15" fill="#c0573a" font-weight="600" text-anchor="middle">FC</text>
+        <text x="770" y="22" font-family="Space Grotesk,sans-serif" font-size="18" fill="#6f6757" text-anchor="middle" letter-spacing="3">OUTPUT</text>
+        <text x="662" y="107" font-family="Archivo,sans-serif" font-size="18" fill="#a99e8a" text-anchor="end">Cat</text>
+        <rect x="666" y="84" width="190" height="34" rx="5" fill="#2a2520"></rect>
+        <rect x="666" y="84" width="156" height="34" rx="5" fill="#c0573a"></rect>
+        <text x="828" y="107" font-family="Space Grotesk,sans-serif" font-size="18" fill="#f3efe7" font-weight="700">82%</text>
+        <text x="662" y="163" font-family="Archivo,sans-serif" font-size="18" fill="#a99e8a" text-anchor="end">Dog</text>
+        <rect x="666" y="140" width="190" height="34" rx="5" fill="#2a2520"></rect>
+        <rect x="666" y="140" width="27" height="34" rx="5" fill="#7a4030"></rect>
+        <text x="700" y="163" font-family="Space Grotesk,sans-serif" font-size="18" fill="#6f6757">14%</text>
+        <text x="662" y="219" font-family="Archivo,sans-serif" font-size="18" fill="#a99e8a" text-anchor="end">Bird</text>
+        <rect x="666" y="196" width="190" height="34" rx="5" fill="#2a2520"></rect>
+        <rect x="666" y="196" width="8" height="34" rx="5" fill="#3a2018"></rect>
+        <text x="682" y="219" font-family="Space Grotesk,sans-serif" font-size="18" fill="#4a4438">4%</text>
+      </svg>
+    </div>
+  </div>
+  <div style="height:72px;flex-shrink:0;padding:0 72px;display:flex;align-items:center;justify-content:space-between;border-top:2px solid #2a2520">
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;color:#4a4438;letter-spacing:.08em">ADVANCED NEURAL NETWORKS</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;color:#4a4438">04 / 18</span>
+  </div>
+</section>
+
+<!-- ═══ 05 · RNNs ═══ -->
+<section data-label="05 · Recurrent Neural Networks" data-screen-label="05" data-speaker-notes="RNNs maintain a hidden state across time steps. Vanishing gradients limited their range until LSTM's gates (forget, input, cell, output) allow gradients to flow across hundreds of steps. GRU (2014) simplified this with fewer parameters. Both dominated NLP until Transformers arrived." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;display:flex;flex-direction:column">
+  <div style="height:96px;flex-shrink:0;padding:0 72px;display:flex;align-items:center;gap:16px;border-bottom:2px solid #e2dac8">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:10px 22px;border-radius:8px">ADVANCED NEURAL NETWORKS</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.16em;color:#a99e8a;font-weight:500">RNNs &amp; LSTMs</span>
+  </div>
+  <div style="flex:1;display:flex;min-height:0">
+    <div style="width:460px;flex-shrink:0;padding:44px 52px;display:flex;flex-direction:column;justify-content:center;gap:22px;border-right:2px solid #e2dac8">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:600;letter-spacing:.1em;color:#c0573a">SEQUENTIAL MEMORY</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:90px;line-height:.88;letter-spacing:-.03em;color:#1b1a17">RNNs</div>
+      <div style="font-size:27px;color:#6f6757;line-height:1.55">Hidden state flows across time — each step reads the current input and the full history it has accumulated.</div>
+      <div style="height:2px;background:#e2dac8"></div>
+      <div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:600;letter-spacing:.1em;color:#c0573a;margin-bottom:8px">KEY MODELS</div>
+        <div style="font-size:25px;color:#a99e8a;line-height:1.65">LSTM (1997) · GRU (2014)<br>Bidirectional RNN · Seq2Seq</div>
+      </div>
+    </div>
+    <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:24px 40px">
+      <svg sc-camel-view-box="0 0 880 370" style="width:100%;height:100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="ah05h" sc-camel-marker-width="8" sc-camel-marker-height="6" sc-camel-ref-x="7" sc-camel-ref-y="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#c0573a"></polygon></marker>
+          <marker id="ah05" sc-camel-marker-width="8" sc-camel-marker-height="6" sc-camel-ref-x="7" sc-camel-ref-y="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#a99e8a"></polygon></marker>
+        </defs>
+        <!-- h0 -->
+        <text x="26" y="213" font-family="Space Grotesk,sans-serif" font-size="20" fill="#c0573a" text-anchor="middle">h₀</text>
+        <line x1="42" y1="208" x2="57" y2="208" stroke="#c0573a" stroke-width="2" marker-end="url(#ah05h)"></line>
+        <!-- Hidden state label -->
+        <text x="440" y="192" font-family="Space Grotesk,sans-serif" font-size="18" fill="#c0573a" text-anchor="middle" letter-spacing="1">hidden state ──────────────────────────────────▶</text>
+        <!-- 5 cells at x=60,210,360,510,660; y=160; 90×90 -->
+        <rect x="60" y="160" width="90" height="90" rx="10" fill="#fbf9f4" stroke="#1b1a17" stroke-width="2"></rect>
+        <text x="105" y="213" font-family="Space Grotesk,sans-serif" font-size="26" font-weight="700" fill="#1b1a17" text-anchor="middle">h</text>
+        <rect x="210" y="160" width="90" height="90" rx="10" fill="#fbf9f4" stroke="#1b1a17" stroke-width="2"></rect>
+        <text x="255" y="213" font-family="Space Grotesk,sans-serif" font-size="26" font-weight="700" fill="#1b1a17" text-anchor="middle">h</text>
+        <!-- Cell 3: LSTM detail (terracotta border) -->
+        <rect x="360" y="160" width="90" height="90" rx="10" fill="#fbf9f4" stroke="#c0573a" stroke-width="3"></rect>
+        <rect x="368" y="168" width="74" height="14" rx="3" fill="#c0573a" opacity="0.85"></rect>
+        <text x="371" y="179" font-family="Space Grotesk,sans-serif" font-size="11" fill="#fff" font-weight="600">forget</text>
+        <rect x="368" y="186" width="74" height="14" rx="3" fill="#3a6050" opacity="0.85"></rect>
+        <text x="371" y="197" font-family="Space Grotesk,sans-serif" font-size="11" fill="#fff" font-weight="600">input</text>
+        <rect x="368" y="204" width="74" height="14" rx="3" fill="#3a5080" opacity="0.85"></rect>
+        <text x="371" y="215" font-family="Space Grotesk,sans-serif" font-size="11" fill="#fff" font-weight="600">cell C</text>
+        <rect x="368" y="222" width="74" height="14" rx="3" fill="#7a3070" opacity="0.85"></rect>
+        <text x="371" y="233" font-family="Space Grotesk,sans-serif" font-size="11" fill="#fff" font-weight="600">output</text>
+        <text x="405" y="262" font-family="Space Grotesk,sans-serif" font-size="16" fill="#c0573a" text-anchor="middle">LSTM gates</text>
+        <rect x="510" y="160" width="90" height="90" rx="10" fill="#fbf9f4" stroke="#1b1a17" stroke-width="2"></rect>
+        <text x="555" y="213" font-family="Space Grotesk,sans-serif" font-size="26" font-weight="700" fill="#1b1a17" text-anchor="middle">h</text>
+        <rect x="660" y="160" width="90" height="90" rx="10" fill="#fbf9f4" stroke="#1b1a17" stroke-width="2"></rect>
+        <text x="705" y="213" font-family="Space Grotesk,sans-serif" font-size="26" font-weight="700" fill="#1b1a17" text-anchor="middle">h</text>
+        <!-- Hidden state arrows y=205 -->
+        <line x1="151" y1="205" x2="208" y2="205" stroke="#c0573a" stroke-width="2.5" marker-end="url(#ah05h)"></line>
+        <line x1="301" y1="205" x2="358" y2="205" stroke="#c0573a" stroke-width="2.5" marker-end="url(#ah05h)"></line>
+        <line x1="451" y1="205" x2="508" y2="205" stroke="#c0573a" stroke-width="2.5" marker-end="url(#ah05h)"></line>
+        <line x1="601" y1="205" x2="658" y2="205" stroke="#c0573a" stroke-width="2.5" marker-end="url(#ah05h)"></line>
+        <line x1="751" y1="205" x2="790" y2="205" stroke="#c0573a" stroke-width="2" stroke-dasharray="5,4"></line>
+        <!-- Input arrows -->
+        <line x1="105" y1="316" x2="105" y2="252" stroke="#a99e8a" stroke-width="1.5" marker-end="url(#ah05)"></line>
+        <line x1="255" y1="316" x2="255" y2="252" stroke="#a99e8a" stroke-width="1.5" marker-end="url(#ah05)"></line>
+        <line x1="405" y1="316" x2="405" y2="252" stroke="#a99e8a" stroke-width="1.5" marker-end="url(#ah05)"></line>
+        <line x1="555" y1="316" x2="555" y2="252" stroke="#a99e8a" stroke-width="1.5" marker-end="url(#ah05)"></line>
+        <line x1="705" y1="316" x2="705" y2="252" stroke="#a99e8a" stroke-width="1.5" marker-end="url(#ah05)"></line>
+        <text x="105" y="338" font-family="Archivo,sans-serif" font-size="20" fill="#a99e8a" text-anchor="middle">x₁</text>
+        <text x="255" y="338" font-family="Archivo,sans-serif" font-size="20" fill="#a99e8a" text-anchor="middle">x₂</text>
+        <text x="405" y="338" font-family="Archivo,sans-serif" font-size="20" fill="#a99e8a" text-anchor="middle">x₃</text>
+        <text x="555" y="338" font-family="Archivo,sans-serif" font-size="20" fill="#a99e8a" text-anchor="middle">x₄</text>
+        <text x="705" y="338" font-family="Archivo,sans-serif" font-size="20" fill="#a99e8a" text-anchor="middle">x₅</text>
+        <!-- Output arrows -->
+        <line x1="105" y1="160" x2="105" y2="92" stroke="#a99e8a" stroke-width="1.5" marker-end="url(#ah05)"></line>
+        <line x1="255" y1="160" x2="255" y2="92" stroke="#a99e8a" stroke-width="1.5" marker-end="url(#ah05)"></line>
+        <line x1="405" y1="160" x2="405" y2="92" stroke="#a99e8a" stroke-width="1.5" marker-end="url(#ah05)"></line>
+        <line x1="555" y1="160" x2="555" y2="92" stroke="#a99e8a" stroke-width="1.5" marker-end="url(#ah05)"></line>
+        <line x1="705" y1="160" x2="705" y2="92" stroke="#a99e8a" stroke-width="1.5" marker-end="url(#ah05)"></line>
+        <text x="105" y="76" font-family="Archivo,sans-serif" font-size="20" fill="#a99e8a" text-anchor="middle">ŷ₁</text>
+        <text x="255" y="76" font-family="Archivo,sans-serif" font-size="20" fill="#a99e8a" text-anchor="middle">ŷ₂</text>
+        <text x="405" y="76" font-family="Archivo,sans-serif" font-size="20" fill="#a99e8a" text-anchor="middle">ŷ₃</text>
+        <text x="555" y="76" font-family="Archivo,sans-serif" font-size="20" fill="#a99e8a" text-anchor="middle">ŷ₄</text>
+        <text x="705" y="76" font-family="Archivo,sans-serif" font-size="20" fill="#a99e8a" text-anchor="middle">ŷ₅</text>
+      </svg>
+    </div>
+  </div>
+  <div style="height:72px;flex-shrink:0;padding:0 72px;display:flex;align-items:center;justify-content:space-between;border-top:2px solid #e2dac8">
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a;letter-spacing:.08em">ADVANCED NEURAL NETWORKS</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a">05 / 18</span>
+  </div>
+</section>
+
+<!-- ═══ 06 · TRANSFORMERS ═══ -->
+<section data-label="06 · Transformer-Based Models" data-screen-label="06" data-speaker-notes="Self-attention: each token queries all others and weights their values by relevance. This parallelism replaced sequential RNN processing entirely. With scale, it led to BERT, GPT, T5, and Vision Transformers. The attention matrix shown here is from 'cat' attending to the surrounding sentence." style="width:100%;height:100%;background:#1b1a17;color:#f3efe7;font-family:'Archivo',sans-serif;display:flex;flex-direction:column">
+  <div style="height:96px;flex-shrink:0;padding:0 72px;display:flex;align-items:center;gap:14px;border-bottom:2px solid #2a2520">
+    <span style="background:#c0573a;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.05em;padding:10px 24px;border-radius:8px">MACHINE LEARNING</span>
+    <span style="border:2px solid #2e2820;color:#6f6757;font-family:'Space Grotesk',sans-serif;font-weight:500;font-size:24px;letter-spacing:.10em;padding:9px 22px;border-radius:8px">ADVANCED NEURAL NETWORKS</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.12em;color:#4a4438;font-weight:500">TRANSFORMERS</span>
+  </div>
+  <div style="flex:1;display:flex;min-height:0">
+    <div style="width:460px;flex-shrink:0;padding:44px 52px;display:flex;flex-direction:column;justify-content:center;gap:22px;border-right:2px solid #2a2520">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:600;letter-spacing:.1em;color:#c0573a">GLOBAL ATTENTION</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:60px;line-height:.92;letter-spacing:-.03em">Transformers</div>
+      <div style="font-size:27px;color:#7a7060;line-height:1.55">Every token attends to every other token — no sequential bottleneck, fully parallel, infinitely scalable.</div>
+      <div style="height:2px;background:#2a2520"></div>
+      <div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:600;letter-spacing:.1em;color:#c0573a;margin-bottom:8px">KEY MODELS</div>
+        <div style="font-size:25px;color:#4a4438;line-height:1.65">BERT · GPT · T5 · ViT · CLIP</div>
+      </div>
+    </div>
+    <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:24px 48px">
+      <svg sc-camel-view-box="0 0 820 370" style="width:100%;height:100%" xmlns="http://www.w3.org/2000/svg">
+        <!-- 5 input tokens at y=290, 5 output at y=50. width=96, positions cx=80,240,400,560,720 -->
+        <!-- Token boxes -->
+        <rect x="32" y="278" width="96" height="36" rx="6" fill="#2a2520" stroke="#4a4438" stroke-width="1.5"></rect>
+        <rect x="192" y="278" width="96" height="36" rx="6" fill="#c0573a" stroke="#c0573a" stroke-width="1.5"></rect>
+        <rect x="352" y="278" width="96" height="36" rx="6" fill="#2a2520" stroke="#4a4438" stroke-width="1.5"></rect>
+        <rect x="512" y="278" width="96" height="36" rx="6" fill="#2a2520" stroke="#4a4438" stroke-width="1.5"></rect>
+        <rect x="672" y="278" width="96" height="36" rx="6" fill="#2a2520" stroke="#4a4438" stroke-width="1.5"></rect>
+        <text x="80" y="302" font-family="Space Grotesk,sans-serif" font-size="18" fill="#a99e8a" text-anchor="middle">the</text>
+        <text x="240" y="302" font-family="Space Grotesk,sans-serif" font-size="18" fill="#f3efe7" text-anchor="middle" font-weight="600">cat</text>
+        <text x="400" y="302" font-family="Space Grotesk,sans-serif" font-size="18" fill="#a99e8a" text-anchor="middle">sat</text>
+        <text x="560" y="302" font-family="Space Grotesk,sans-serif" font-size="18" fill="#a99e8a" text-anchor="middle">on</text>
+        <text x="720" y="302" font-family="Space Grotesk,sans-serif" font-size="18" fill="#a99e8a" text-anchor="middle">mat</text>
+        <!-- Output token boxes -->
+        <rect x="32" y="36" width="96" height="36" rx="6" fill="#2a2520" stroke="#4a4438" stroke-width="1.5"></rect>
+        <rect x="192" y="36" width="96" height="36" rx="6" fill="#c0573a" stroke="#c0573a" stroke-width="2"></rect>
+        <rect x="352" y="36" width="96" height="36" rx="6" fill="#2a2520" stroke="#4a4438" stroke-width="1.5"></rect>
+        <rect x="512" y="36" width="96" height="36" rx="6" fill="#2a2520" stroke="#4a4438" stroke-width="1.5"></rect>
+        <rect x="672" y="36" width="96" height="36" rx="6" fill="#2a2520" stroke="#4a4438" stroke-width="1.5"></rect>
+        <text x="80" y="60" font-family="Space Grotesk,sans-serif" font-size="18" fill="#6f6757" text-anchor="middle">the</text>
+        <text x="240" y="60" font-family="Space Grotesk,sans-serif" font-size="18" fill="#f3efe7" text-anchor="middle" font-weight="600">cat</text>
+        <text x="400" y="60" font-family="Space Grotesk,sans-serif" font-size="18" fill="#6f6757" text-anchor="middle">sat</text>
+        <text x="560" y="60" font-family="Space Grotesk,sans-serif" font-size="18" fill="#6f6757" text-anchor="middle">on</text>
+        <text x="720" y="60" font-family="Space Grotesk,sans-serif" font-size="18" fill="#6f6757" text-anchor="middle">mat</text>
+        <!-- Attention lines FROM "cat" output (cx=240, y=72) TO each input (y=278) -->
+        <line x1="240" y1="72" x2="80" y2="278" stroke="#c0573a" stroke-width="1" opacity="0.18"></line>
+        <line x1="240" y1="72" x2="240" y2="278" stroke="#c0573a" stroke-width="3" opacity="1"></line>
+        <line x1="240" y1="72" x2="400" y2="278" stroke="#c0573a" stroke-width="2" opacity="0.72"></line>
+        <line x1="240" y1="72" x2="560" y2="278" stroke="#c0573a" stroke-width="1.5" opacity="0.38"></line>
+        <line x1="240" y1="72" x2="720" y2="278" stroke="#c0573a" stroke-width="1" opacity="0.12"></line>
+        <!-- Faint lines from other outputs -->
+        <line x1="80" y1="72" x2="80" y2="278" stroke="#4a4438" stroke-width="1" opacity="0.4"></line>
+        <line x1="400" y1="72" x2="400" y2="278" stroke="#4a4438" stroke-width="1" opacity="0.4"></line>
+        <line x1="560" y1="72" x2="560" y2="278" stroke="#4a4438" stroke-width="1" opacity="0.4"></line>
+        <line x1="720" y1="72" x2="720" y2="278" stroke="#4a4438" stroke-width="1" opacity="0.4"></line>
+        <!-- "Q×K" label in center -->
+        <text x="400" y="188" font-family="Space Grotesk,sans-serif" font-size="16" fill="#4a4438" text-anchor="middle">Q × Kᵀ = attention weights</text>
+        <!-- Input / output labels -->
+        <text x="0" y="302" font-family="Space Grotesk,sans-serif" font-size="16" fill="#4a4438" text-anchor="start">input</text>
+        <text x="0" y="60" font-family="Space Grotesk,sans-serif" font-size="16" fill="#4a4438" text-anchor="start">output</text>
+        <!-- Attention weight annotation -->
+        <text x="266" y="160" font-family="Archivo,sans-serif" font-size="16" fill="#c0573a">1.0</text>
+        <text x="310" y="206" font-family="Archivo,sans-serif" font-size="16" fill="#c0573a" opacity="0.72">0.7</text>
+        <text x="340" y="240" font-family="Archivo,sans-serif" font-size="16" fill="#c0573a" opacity="0.38">0.4</text>
+      </svg>
+    </div>
+  </div>
+  <div style="height:72px;flex-shrink:0;padding:0 72px;display:flex;align-items:center;justify-content:space-between;border-top:2px solid #2a2520">
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;color:#4a4438;letter-spacing:.08em">ADVANCED NEURAL NETWORKS</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;color:#4a4438">06 / 18</span>
+  </div>
+</section>
+
+<!-- ═══ 07 · GENERATIVE MODELS ═══ -->
+<section data-label="07 · Generative Models" data-screen-label="07" data-speaker-notes="Three ways to learn the data distribution P(x). GANs: generator fights discriminator in a minimax game. VAEs: encode to a structured Gaussian latent space, then decode. Diffusion models: add noise step-by-step, then learn the reverse process. All three can synthesize images, audio, and text." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;display:flex;flex-direction:column">
+  <div style="height:96px;flex-shrink:0;padding:0 72px;display:flex;align-items:center;gap:16px;border-bottom:2px solid #e2dac8">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:10px 22px;border-radius:8px">ADVANCED NEURAL NETWORKS</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.16em;color:#a99e8a;font-weight:500">GENERATIVE MODELS</span>
+  </div>
+  <div style="flex:1;display:flex;min-height:0">
+    <div style="width:460px;flex-shrink:0;padding:44px 52px;display:flex;flex-direction:column;justify-content:center;gap:22px;border-right:2px solid #e2dac8">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:600;letter-spacing:.1em;color:#c0573a">DISTRIBUTION LEARNING</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:64px;line-height:.92;letter-spacing:-.03em;color:#1b1a17">Generative<br>Models</div>
+      <div style="font-size:27px;color:#6f6757;line-height:1.55">Three paradigms for synthesizing new data — adversarial, variational, and iterative denoising.</div>
+      <div style="height:2px;background:#e2dac8"></div>
+      <div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:600;letter-spacing:.1em;color:#c0573a;margin-bottom:8px">KEY MODELS</div>
+        <div style="font-size:25px;color:#a99e8a;line-height:1.65">GAN · StyleGAN · VAE<br>Stable Diffusion · DALL-E</div>
+      </div>
+    </div>
+    <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:24px 48px">
+      <svg sc-camel-view-box="0 0 860 280" style="width:100%;height:100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="ah07" sc-camel-marker-width="8" sc-camel-marker-height="6" sc-camel-ref-x="7" sc-camel-ref-y="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#6f6757"></polygon></marker>
+          <marker id="ah07r" sc-camel-marker-width="8" sc-camel-marker-height="6" sc-camel-ref-x="7" sc-camel-ref-y="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#c0573a"></polygon></marker>
+        </defs>
+
+        <!-- Column dividers -->
+        <line x1="286" y1="10" x2="286" y2="264" stroke="#e2dac8" stroke-width="1.5"></line>
+        <line x1="572" y1="10" x2="572" y2="264" stroke="#e2dac8" stroke-width="1.5"></line>
+
+        <!-- Column labels -->
+        <text x="143" y="22" font-family="Space Grotesk,sans-serif" font-size="18" fill="#c0573a" font-weight="700" text-anchor="middle" letter-spacing="4">GAN</text>
+        <text x="429" y="22" font-family="Space Grotesk,sans-serif" font-size="18" fill="#c0573a" font-weight="700" text-anchor="middle" letter-spacing="4">VAE</text>
+        <text x="716" y="22" font-family="Space Grotesk,sans-serif" font-size="18" fill="#c0573a" font-weight="700" text-anchor="middle" letter-spacing="4">DIFFUSION</text>
+
+        <!-- ── GAN ── center ~143 -->
+        <rect x="24" y="96" width="84" height="64" rx="10" fill="#fff" stroke="#c0573a" stroke-width="2"></rect>
+        <text x="66" y="134" font-family="Space Grotesk,sans-serif" font-size="26" font-weight="700" fill="#c0573a" text-anchor="middle">G</text>
+        <text x="66" y="178" font-family="Archivo,sans-serif" font-size="15" fill="#a99e8a" text-anchor="middle">Generator</text>
+        <!-- G → x̂ -->
+        <line x1="108" y1="128" x2="136" y2="128" stroke="#6f6757" stroke-width="1.5" marker-end="url(#ah07)"></line>
+        <circle cx="152" cy="128" r="15" fill="#f3efe7" stroke="#1b1a17" stroke-width="1.5"></circle>
+        <text x="152" y="133" font-family="Archivo,sans-serif" font-size="14" fill="#1b1a17" text-anchor="middle">x̂</text>
+        <!-- x̂ → D -->
+        <line x1="167" y1="128" x2="191" y2="128" stroke="#6f6757" stroke-width="1.5" marker-end="url(#ah07)"></line>
+        <rect x="191" y="96" width="58" height="64" rx="10" fill="#fff" stroke="#3a5080" stroke-width="2"></rect>
+        <text x="220" y="134" font-family="Space Grotesk,sans-serif" font-size="24" font-weight="700" fill="#3a5080" text-anchor="middle">D</text>
+        <text x="220" y="178" font-family="Archivo,sans-serif" font-size="15" fill="#a99e8a" text-anchor="middle">Discrim.</text>
+        <!-- D → Real/Fake -->
+        <line x1="220" y1="96" x2="220" y2="68" stroke="#6f6757" stroke-width="1.5" marker-end="url(#ah07)"></line>
+        <text x="220" y="58" font-family="Archivo,sans-serif" font-size="15" fill="#6f6757" text-anchor="middle">Real / Fake</text>
+        <!-- Adversarial arc -->
+        <path d="M220,160 Q143,230 66,160" fill="none" stroke="#c0573a" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#ah07r)"></path>
+        <text x="143" y="252" font-family="Archivo,sans-serif" font-size="15" fill="#c0573a" text-anchor="middle">adversarial feedback</text>
+
+        <!-- ── VAE ── center ~429, column 286–572 -->
+        <!-- x input -->
+        <rect x="300" y="104" width="52" height="48" rx="8" fill="#fff" stroke="#1b1a17" stroke-width="1.5"></rect>
+        <text x="326" y="133" font-family="Space Grotesk,sans-serif" font-size="22" fill="#1b1a17" text-anchor="middle">x</text>
+        <!-- x → Enc -->
+        <line x1="352" y1="128" x2="370" y2="128" stroke="#6f6757" stroke-width="1.5" marker-end="url(#ah07)"></line>
+        <rect x="370" y="100" width="64" height="56" rx="8" fill="#fff" stroke="#c0573a" stroke-width="2"></rect>
+        <text x="402" y="132" font-family="Space Grotesk,sans-serif" font-size="16" fill="#c0573a" text-anchor="middle" font-weight="600">Enc</text>
+        <!-- Enc → z -->
+        <line x1="434" y1="128" x2="452" y2="128" stroke="#6f6757" stroke-width="1.5" marker-end="url(#ah07)"></line>
+        <text x="443" y="118" font-family="Archivo,sans-serif" font-size="14" fill="#6f6757" text-anchor="middle">μ,σ</text>
+        <circle cx="466" cy="128" r="17" fill="#f3efe7" stroke="#7a5080" stroke-width="2"></circle>
+        <text x="466" y="133" font-family="Archivo,sans-serif" font-size="14" fill="#7a5080" text-anchor="middle">z</text>
+        <text x="466" y="168" font-family="Archivo,sans-serif" font-size="14" fill="#a99e8a" text-anchor="middle">𝒩(0,I)</text>
+        <!-- z → Dec -->
+        <line x1="483" y1="128" x2="499" y2="128" stroke="#6f6757" stroke-width="1.5" marker-end="url(#ah07)"></line>
+        <rect x="499" y="100" width="60" height="56" rx="8" fill="#fff" stroke="#c0573a" stroke-width="2"></rect>
+        <text x="529" y="132" font-family="Space Grotesk,sans-serif" font-size="16" fill="#c0573a" text-anchor="middle" font-weight="600">Dec</text>
+        <!-- Dec → x̂ output -->
+        <line x1="559" y1="128" x2="567" y2="128" stroke="#6f6757" stroke-width="1.5" marker-end="url(#ah07)"></line>
+
+        <!-- ── DIFFUSION ── center ~716, column 572–860 -->
+        <!-- 4 steps of 48px wide with 12px gap = 60px stride, start x=586 -->
+        <!-- Step 0: noise -->
+        <rect x="586" y="104" width="48" height="48" rx="6" fill="#fff" stroke="#cdc3af" stroke-width="1.5"></rect>
+        <circle cx="596" cy="114" r="2.5" fill="#a99e8a"></circle><circle cx="604" cy="120" r="2" fill="#6f6757"></circle><circle cx="612" cy="112" r="2.5" fill="#a99e8a"></circle><circle cx="620" cy="118" r="2" fill="#6f6757"></circle>
+        <circle cx="599" cy="126" r="2" fill="#6f6757"></circle><circle cx="609" cy="132" r="2.5" fill="#a99e8a"></circle><circle cx="617" cy="128" r="2" fill="#6f6757"></circle>
+        <circle cx="594" cy="138" r="2" fill="#a99e8a"></circle><circle cx="604" cy="144" r="2.5" fill="#6f6757"></circle><circle cx="614" cy="142" r="2" fill="#a99e8a"></circle>
+        <text x="610" y="168" font-family="Archivo,sans-serif" font-size="15" fill="#a99e8a" text-anchor="middle">xₙ</text>
+        <line x1="636" y1="128" x2="648" y2="128" stroke="#6f6757" stroke-width="1.5" marker-end="url(#ah07)"></line>
+
+        <!-- Step 1: partial noise -->
+        <rect x="650" y="104" width="48" height="48" rx="6" fill="#fff" stroke="#cdc3af" stroke-width="1.5"></rect>
+        <circle cx="662" cy="116" r="3.5" fill="#c0573a" opacity="0.45"></circle><circle cx="676" cy="112" r="4" fill="#c0573a" opacity="0.45"></circle>
+        <circle cx="660" cy="130" r="4" fill="#c0573a" opacity="0.45"></circle><circle cx="674" cy="138" r="3.5" fill="#c0573a" opacity="0.4"></circle>
+        <circle cx="686" cy="124" r="3" fill="#a99e8a" opacity="0.5"></circle>
+        <text x="674" y="168" font-family="Archivo,sans-serif" font-size="15" fill="#a99e8a" text-anchor="middle">x₂</text>
+        <line x1="700" y1="128" x2="712" y2="128" stroke="#6f6757" stroke-width="1.5" marker-end="url(#ah07)"></line>
+
+        <!-- Step 2: mostly clear -->
+        <rect x="714" y="104" width="48" height="48" rx="6" fill="#fff" stroke="#cdc3af" stroke-width="1.5"></rect>
+        <circle cx="730" cy="120" r="7" fill="#c0573a" opacity="0.65"></circle>
+        <circle cx="744" cy="136" r="6" fill="#c0573a" opacity="0.55"></circle>
+        <circle cx="730" cy="140" r="4" fill="#c0573a" opacity="0.45"></circle>
+        <text x="738" y="168" font-family="Archivo,sans-serif" font-size="15" fill="#a99e8a" text-anchor="middle">x₁</text>
+        <line x1="764" y1="128" x2="776" y2="128" stroke="#6f6757" stroke-width="1.5" marker-end="url(#ah07)"></line>
+
+        <!-- Step 3: clean -->
+        <rect x="778" y="104" width="48" height="48" rx="6" fill="#c0573a"></rect>
+        <text x="802" y="168" font-family="Archivo,sans-serif" font-size="15" fill="#a99e8a" text-anchor="middle">x₀</text>
+
+        <text x="700" y="210" font-family="Archivo,sans-serif" font-size="15" fill="#c0573a" text-anchor="middle">reverse denoising process</text>
+      </svg>
+    </div>
+  </div>
+  <div style="height:72px;flex-shrink:0;padding:0 72px;display:flex;align-items:center;justify-content:space-between;border-top:2px solid #e2dac8">
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a;letter-spacing:.08em">ADVANCED NEURAL NETWORKS</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a">07 / 18</span>
+  </div>
+</section>
+
+<!-- ═══ 08 · OBJECT DETECTION ═══ -->
+<section data-label="08 · Object Detection &amp; Segmentation" data-screen-label="08" data-speaker-notes="Detection adds localization to classification. YOLO does it in one forward pass — real-time video capable. R-CNN variants use region proposals for higher accuracy. Segmentation goes further: pixel-level masks. U-Net's encoder-decoder with skip connections became the backbone of medical image segmentation." style="width:100%;height:100%;background:#1b1a17;color:#f3efe7;font-family:'Archivo',sans-serif;display:flex;flex-direction:column">
+  <div style="height:96px;flex-shrink:0;padding:0 72px;display:flex;align-items:center;gap:14px;border-bottom:2px solid #2a2520">
+    <span style="background:#c0573a;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.05em;padding:10px 24px;border-radius:8px">MACHINE LEARNING</span>
+    <span style="border:2px solid #2e2820;color:#6f6757;font-family:'Space Grotesk',sans-serif;font-weight:500;font-size:24px;letter-spacing:.10em;padding:9px 22px;border-radius:8px">ADVANCED NEURAL NETWORKS</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.12em;color:#4a4438;font-weight:500">DETECTION</span>
+  </div>
+  <div style="flex:1;display:flex;min-height:0">
+    <div style="width:460px;flex-shrink:0;padding:44px 52px;display:flex;flex-direction:column;justify-content:center;gap:22px;border-right:2px solid #2a2520">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:600;letter-spacing:.1em;color:#c0573a">SPATIAL PRECISION</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:58px;line-height:.94;letter-spacing:-.03em">Detection &amp;<br>Segmentation</div>
+      <div style="height:2px;background:#2a2520"></div>
+      <div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:600;letter-spacing:.1em;color:#c0573a;margin-bottom:8px">KEY MODELS</div>
+        <div style="font-size:25px;color:#4a4438;line-height:1.65">YOLO · Faster R-CNN<br>U-Net · Mask R-CNN</div>
+      </div>
+    </div>
+    <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:20px 36px">
+      <svg sc-camel-view-box="0 0 760 300" style="width:100%;height:100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="ah08" sc-camel-marker-width="8" sc-camel-marker-height="6" sc-camel-ref-x="7" sc-camel-ref-y="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#4a4438"></polygon></marker>
+        </defs>
+        <!-- Labels above -->
+        <text x="130" y="20" font-family="Space Grotesk,sans-serif" font-size="17" fill="#6f6757" text-anchor="middle" letter-spacing="2">DETECTION</text>
+        <text x="500" y="20" font-family="Space Grotesk,sans-serif" font-size="17" fill="#6f6757" text-anchor="middle" letter-spacing="2">SEGMENTATION</text>
+        <!-- LEFT GRID: 6×5, 36px cells, 4px gap = 40px stride, starts x=10,y=32 -->
+        <!-- Rows y=32,72,112,152,192. Cols x=10,50,90,130,170,210 -->
+        <!-- Row 0 -->
+        <rect x="10" y="32" width="36" height="36" rx="2" fill="#1a2030"></rect><rect x="50" y="32" width="36" height="36" rx="2" fill="#3a5080"></rect><rect x="90" y="32" width="36" height="36" rx="2" fill="#1a2030"></rect><rect x="130" y="32" width="36" height="36" rx="2" fill="#1a2030"></rect><rect x="170" y="32" width="36" height="36" rx="2" fill="#1a2030"></rect><rect x="210" y="32" width="36" height="36" rx="2" fill="#1a2030"></rect>
+        <!-- Row 1 -->
+        <rect x="10" y="72" width="36" height="36" rx="2" fill="#1a2030"></rect><rect x="50" y="72" width="36" height="36" rx="2" fill="#3a5080"></rect><rect x="90" y="72" width="36" height="36" rx="2" fill="#1a2030"></rect><rect x="130" y="72" width="36" height="36" rx="2" fill="#1a2030"></rect><rect x="170" y="72" width="36" height="36" rx="2" fill="#1a2030"></rect><rect x="210" y="72" width="36" height="36" rx="2" fill="#1a2030"></rect>
+        <!-- Row 2 -->
+        <rect x="10" y="112" width="36" height="36" rx="2" fill="#1a2030"></rect><rect x="50" y="112" width="36" height="36" rx="2" fill="#3a5080"></rect><rect x="90" y="112" width="36" height="36" rx="2" fill="#1a2030"></rect><rect x="130" y="112" width="36" height="36" rx="2" fill="#3a6040"></rect><rect x="170" y="112" width="36" height="36" rx="2" fill="#3a6040"></rect><rect x="210" y="112" width="36" height="36" rx="2" fill="#1a2030"></rect>
+        <!-- Row 3 -->
+        <rect x="10" y="152" width="36" height="36" rx="2" fill="#252015"></rect><rect x="50" y="152" width="36" height="36" rx="2" fill="#3a5080"></rect><rect x="90" y="152" width="36" height="36" rx="2" fill="#1a2030"></rect><rect x="130" y="152" width="36" height="36" rx="2" fill="#3a6040"></rect><rect x="170" y="152" width="36" height="36" rx="2" fill="#3a6040"></rect><rect x="210" y="152" width="36" height="36" rx="2" fill="#7a5020"></rect>
+        <!-- Row 4 -->
+        <rect x="10" y="192" width="36" height="36" rx="2" fill="#2a2015"></rect><rect x="50" y="192" width="36" height="36" rx="2" fill="#2a2015"></rect><rect x="90" y="192" width="36" height="36" rx="2" fill="#2a2015"></rect><rect x="130" y="192" width="36" height="36" rx="2" fill="#2a2015"></rect><rect x="170" y="192" width="36" height="36" rx="2" fill="#2a2015"></rect><rect x="210" y="192" width="36" height="36" rx="2" fill="#7a5020"></rect>
+        <!-- Bounding boxes -->
+        <rect x="48" y="30" width="40" height="160" fill="none" stroke="#7ab0e0" stroke-width="2.5" rx="2"></rect>
+        <rect x="128" y="110" width="82" height="80" fill="none" stroke="#70c060" stroke-width="2.5" rx="2"></rect>
+        <rect x="208" y="150" width="40" height="80" fill="none" stroke="#c0b040" stroke-width="2.5" rx="2"></rect>
+        <!-- Class badges -->
+        <rect x="48" y="16" width="80" height="16" rx="3" fill="#5a7ab0"></rect>
+        <text x="88" y="28" font-family="Space Grotesk,sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="600">Person 94%</text>
+        <rect x="128" y="96" width="56" height="16" rx="3" fill="#4a9060"></rect>
+        <text x="156" y="108" font-family="Space Grotesk,sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="600">Car 87%</text>
+        <rect x="208" y="136" width="50" height="16" rx="3" fill="#a09040"></rect>
+        <text x="233" y="148" font-family="Space Grotesk,sans-serif" font-size="12" fill="#fff" text-anchor="middle" font-weight="600">Dog 78%</text>
+        <!-- Arrow -->
+        <line x1="254" y1="120" x2="316" y2="120" stroke="#4a4438" stroke-width="2" marker-end="url(#ah08)"></line>
+        <text x="285" y="110" font-family="Space Grotesk,sans-serif" font-size="14" fill="#c0573a" text-anchor="middle" font-weight="600">CNN</text>
+        <!-- RIGHT GRID (segmentation): offset x+330 -->
+        <!-- Row 0 -->
+        <rect x="340" y="32" width="36" height="36" rx="2" fill="#252015"></rect><rect x="380" y="32" width="36" height="36" rx="2" fill="#5a7ab0"></rect><rect x="420" y="32" width="36" height="36" rx="2" fill="#252015"></rect><rect x="460" y="32" width="36" height="36" rx="2" fill="#252015"></rect><rect x="500" y="32" width="36" height="36" rx="2" fill="#252015"></rect><rect x="540" y="32" width="36" height="36" rx="2" fill="#252015"></rect>
+        <!-- Row 1 -->
+        <rect x="340" y="72" width="36" height="36" rx="2" fill="#252015"></rect><rect x="380" y="72" width="36" height="36" rx="2" fill="#5a7ab0"></rect><rect x="420" y="72" width="36" height="36" rx="2" fill="#252015"></rect><rect x="460" y="72" width="36" height="36" rx="2" fill="#252015"></rect><rect x="500" y="72" width="36" height="36" rx="2" fill="#252015"></rect><rect x="540" y="72" width="36" height="36" rx="2" fill="#252015"></rect>
+        <!-- Row 2 -->
+        <rect x="340" y="112" width="36" height="36" rx="2" fill="#252015"></rect><rect x="380" y="112" width="36" height="36" rx="2" fill="#5a7ab0"></rect><rect x="420" y="112" width="36" height="36" rx="2" fill="#252015"></rect><rect x="460" y="112" width="36" height="36" rx="2" fill="#4a9060"></rect><rect x="500" y="112" width="36" height="36" rx="2" fill="#4a9060"></rect><rect x="540" y="112" width="36" height="36" rx="2" fill="#252015"></rect>
+        <!-- Row 3 -->
+        <rect x="340" y="152" width="36" height="36" rx="2" fill="#3a3018"></rect><rect x="380" y="152" width="36" height="36" rx="2" fill="#5a7ab0"></rect><rect x="420" y="152" width="36" height="36" rx="2" fill="#3a3018"></rect><rect x="460" y="152" width="36" height="36" rx="2" fill="#4a9060"></rect><rect x="500" y="152" width="36" height="36" rx="2" fill="#4a9060"></rect><rect x="540" y="152" width="36" height="36" rx="2" fill="#c0b040"></rect>
+        <!-- Row 4 -->
+        <rect x="340" y="192" width="36" height="36" rx="2" fill="#5a4830"></rect><rect x="380" y="192" width="36" height="36" rx="2" fill="#5a4830"></rect><rect x="420" y="192" width="36" height="36" rx="2" fill="#5a4830"></rect><rect x="460" y="192" width="36" height="36" rx="2" fill="#5a4830"></rect><rect x="500" y="192" width="36" height="36" rx="2" fill="#5a4830"></rect><rect x="540" y="192" width="36" height="36" rx="2" fill="#c0b040"></rect>
+        <!-- Legend -->
+        <rect x="598" y="72" width="14" height="14" rx="2" fill="#5a7ab0"></rect>
+        <text x="618" y="84" font-family="Archivo,sans-serif" font-size="17" fill="#a99e8a">Person</text>
+        <rect x="598" y="100" width="14" height="14" rx="2" fill="#4a9060"></rect>
+        <text x="618" y="112" font-family="Archivo,sans-serif" font-size="17" fill="#a99e8a">Car</text>
+        <rect x="598" y="128" width="14" height="14" rx="2" fill="#c0b040"></rect>
+        <text x="618" y="140" font-family="Archivo,sans-serif" font-size="17" fill="#a99e8a">Dog</text>
+        <rect x="598" y="156" width="14" height="14" rx="2" fill="#5a4830"></rect>
+        <text x="618" y="168" font-family="Archivo,sans-serif" font-size="17" fill="#a99e8a">Ground</text>
+      </svg>
+    </div>
+  </div>
+  <div style="height:72px;flex-shrink:0;padding:0 72px;display:flex;align-items:center;justify-content:space-between;border-top:2px solid #2a2520">
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;color:#4a4438;letter-spacing:.08em">ADVANCED NEURAL NETWORKS</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;color:#4a4438">08 / 18</span>
+  </div>
+</section>
+
+<!-- ═══ 09 · SECTION HEADER · ATTENTION IS ALL YOU NEED ═══ -->
+<section data-label="09 · Attention Is All You Need" data-screen-label="09" data-speaker-notes="In 2017, Vaswani et al. proposed the Transformer — a sequence model with no recurrence and no convolution, relying entirely on self-attention. It outperformed all prior approaches on machine translation and kicked off the modern LLM era." style="width:100%;height:100%;background:#1b1a17;position:relative;overflow:hidden">
+  <div style="position:absolute;left:0;top:0;bottom:0;width:10px;background:#c0573a"></div>
+  <div style="height:100%;padding:80px 120px 80px 130px;display:flex;flex-direction:column;justify-content:center">
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:600;letter-spacing:.12em;color:#c0573a;margin-bottom:28px">RESEARCH PAPER · 01</div>
+    <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:104px;line-height:.9;letter-spacing:-.03em;color:#f3efe7;margin:0 0 40px">Attention Is<br>All You Need</h2>
+    <p style="font-size:32px;color:#7a7060;line-height:1.5;max-width:1100px">Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez, Kaiser, Polosukhin — Google Brain &amp; Research, 2017.</p>
+  </div>
+  <div style="position:absolute;bottom:56px;right:80px;font-family:'Space Grotesk',sans-serif;font-size:24px;color:#2e2820">09 / 18</div>
+</section>
+
+<!-- ═══ 10 · ATTENTION — AUTHORS ═══ -->
+<section data-label="10 · Authors" data-screen-label="10" data-speaker-notes="Eight authors across Google Brain, Google Research, and University of Toronto. Published at NeurIPS 2017. Became one of the most cited papers in the history of machine learning." style="width:100%;height:100%;background:#f3efe7;position:relative;overflow:hidden">
+  <div style="position:absolute;top:0;left:0;right:0;height:100px;background:#f3efe7;display:flex;align-items:center;gap:16px;padding:0 72px;border-bottom:2px solid #e2dac8">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:10px 22px;border-radius:8px">ATTENTION IS ALL YOU NEED</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.16em;color:#a99e8a;font-weight:500">AUTHORS</span>
+  </div>
+  <div style="position:absolute;top:100px;left:72px;right:72px;bottom:100px;display:flex;align-items:center;justify-content:center">
+    <img src="media/advanced-nn/image-02.png" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:10px" alt="Attention Is All You Need paper">
+  </div>
+  <div style="position:absolute;bottom:0;left:0;right:0;height:100px;background:#f3efe7;display:flex;align-items:center;justify-content:space-between;padding:0 72px;border-top:2px solid #e2dac8">
+    <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:36px;color:#1b1a17;letter-spacing:-.01em">Vaswani et al., 2017</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a">10 / 18</span>
+  </div>
+</section>
+
+<!-- ═══ 11 · TRANSFORMER ARCHITECTURE ═══ -->
+<section data-label="11 · Transformer Architecture" data-screen-label="11" data-speaker-notes="The Transformer encoder (left) uses multi-head self-attention + feed-forward layers, repeated N times. The decoder (right) adds a cross-attention layer to attend over encoder outputs. Positional encodings inject token order since attention is permutation-invariant. The final linear + softmax layer projects to vocabulary size." style="width:100%;height:100%;background:#1b1a17;position:relative;overflow:hidden">
+  <div style="position:absolute;top:0;left:0;right:0;height:100px;background:#1b1a17;display:flex;align-items:center;gap:14px;padding:0 72px;border-bottom:2px solid #2a2520">
+    <span style="background:#c0573a;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.05em;padding:10px 24px;border-radius:8px">ATTENTION IS ALL YOU NEED</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.12em;color:#4a4438;font-weight:500">ARCHITECTURE</span>
+  </div>
+  <div style="position:absolute;top:100px;left:72px;right:72px;bottom:100px;display:flex;align-items:center;justify-content:center">
+    <img src="media/advanced-nn/image-03.png" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:10px" alt="Transformer architecture diagram">
+  </div>
+  <div style="position:absolute;bottom:0;left:0;right:0;height:100px;background:#1b1a17;display:flex;align-items:center;justify-content:space-between;padding:0 72px;border-top:2px solid #2a2520">
+    <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:36px;color:#f3efe7;letter-spacing:-.01em">Encoder–Decoder Architecture</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;color:#4a4438">11 / 18</span>
+  </div>
+</section>
+
+<!-- ═══ 12 · BLEU BENCHMARKS ═══ -->
+<section data-label="12 · BLEU Benchmarks" data-screen-label="12" data-speaker-notes="On English-German and English-French translation, Transformer (big) achieves 28.4 and 41.8 BLEU respectively — surpassing all prior ensemble models while using 3.3×10^18 FLOPs to train, orders of magnitude less than the competition. BLEU measures n-gram overlap with reference translations." style="width:100%;height:100%;background:#f3efe7;position:relative;overflow:hidden">
+  <div style="position:absolute;top:0;left:0;right:0;height:100px;background:#f3efe7;display:flex;align-items:center;gap:16px;padding:0 72px;border-bottom:2px solid #e2dac8">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:10px 22px;border-radius:8px">ATTENTION IS ALL YOU NEED</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.16em;color:#a99e8a;font-weight:500">RESULTS</span>
+  </div>
+  <div style="position:absolute;top:100px;left:72px;right:72px;bottom:100px;display:flex;align-items:center;justify-content:center">
+    <img src="media/advanced-nn/image-04.png" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:10px" alt="BLEU score comparison table">
+  </div>
+  <div style="position:absolute;bottom:0;left:0;right:0;height:100px;background:#f3efe7;display:flex;align-items:center;justify-content:space-between;padding:0 72px;border-top:2px solid #e2dac8">
+    <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:36px;color:#1b1a17;letter-spacing:-.01em">BLEU vs. Training Cost (FLOPs)</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a">12 / 18</span>
+  </div>
+</section>
+
+<!-- ═══ 13 · SECTION HEADER · NESTED LEARNING ═══ -->
+
+
+<!-- ═══ 14 · NESTED LEARNING — PAPER TITLE ═══ -->
+
+
+<!-- ═══ 15 · NESTED LEARNING — OVERVIEW INFOGRAPHIC ═══ -->
+
+
+<!-- ═══ 16 · SECTION HEADER · TEMPORAL FUSION TRANSFORMER ═══ -->
+<section data-label="16 · Temporal Fusion Transformer" data-screen-label="16" data-speaker-notes="The Temporal Fusion Transformer combines LSTMs for local processing with a Transformer's self-attention for long-range dependencies, plus gated residual networks and variable selection — all designed for multi-horizon probabilistic time series forecasting with rich covariate information." style="width:100%;height:100%;background:#1b1a17;position:relative;overflow:hidden">
+  <div style="position:absolute;left:0;top:0;bottom:0;width:10px;background:#c0573a"></div>
+  <div style="height:100%;padding:80px 120px 80px 130px;display:flex;flex-direction:column;justify-content:center">
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:600;letter-spacing:.12em;color:#c0573a;margin-bottom:28px">RESEARCH PAPER · 02</div>
+    <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:100px;line-height:.9;letter-spacing:-.03em;color:#f3efe7;margin:0 0 40px">Temporal Fusion<br>Transformer</h2>
+    <p style="font-size:32px;color:#7a7060;line-height:1.5;max-width:1100px">Lim, Arik, Loeff &amp; Pfister · Google Cloud AI — multi-horizon probabilistic time series forecasting.</p>
+  </div>
+  <div style="position:absolute;bottom:56px;right:80px;font-family:'Space Grotesk',sans-serif;font-size:24px;color:#2e2820">16 / 18</div>
+</section>
+
+<!-- ═══ 17 · TFT ARCHITECTURE ═══ -->
+<section data-label="17 · TFT Architecture" data-screen-label="17" data-speaker-notes="TFT's architecture: static covariate encoders feed into variable selection networks that weight input features. LSTM encoder-decoder processes the sequence locally. Temporal self-attention (interpretable multi-head) captures long-range dependencies. Gated Residual Networks (GRNs) provide skip connections and control information flow. The decoder outputs quantile forecasts." style="width:100%;height:100%;background:#1b1a17;position:relative;overflow:hidden">
+  <div style="position:absolute;top:0;left:0;right:0;height:100px;background:#1b1a17;display:flex;align-items:center;gap:14px;padding:0 72px;border-bottom:2px solid #2a2520">
+    <span style="background:#c0573a;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.05em;padding:10px 24px;border-radius:8px">TEMPORAL FUSION TRANSFORMER</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.12em;color:#4a4438;font-weight:500">ARCHITECTURE</span>
+  </div>
+  <div style="position:absolute;top:100px;left:72px;right:72px;bottom:100px;display:flex;align-items:center;justify-content:center">
+    <img src="media/advanced-nn/image-05.png" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:10px" alt="TFT architecture diagram">
+  </div>
+  <div style="position:absolute;bottom:0;left:0;right:0;height:100px;background:#1b1a17;display:flex;align-items:center;justify-content:space-between;padding:0 72px;border-top:2px solid #2a2520">
+    <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:36px;color:#f3efe7;letter-spacing:-.01em">LSTM + Attention + Gated Residuals</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;color:#4a4438">17 / 18</span>
+  </div>
+</section>
+
+<!-- ═══ 18 · QUANTILES ═══ -->
+<section data-label="18 · Quantile Forecasting" data-screen-label="18" data-speaker-notes="A quantile forecast does not give a single number — it gives a full predictive distribution through targeted quantile levels. The p10 quantile says 'the true value falls below this 10% of the time'. p50 is the median. p90 is the upper bound at 90% confidence. Together they form prediction intervals that communicate uncertainty honestly." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;display:flex;flex-direction:column">
+  <div style="height:96px;flex-shrink:0;padding:0 72px;display:flex;align-items:center;gap:16px;border-bottom:2px solid #e2dac8">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:10px 22px;border-radius:8px">TEMPORAL FUSION TRANSFORMER</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.16em;color:#a99e8a;font-weight:500">QUANTILE FORECASTING</span>
+  </div>
+  <div style="flex:1;display:flex;min-height:0">
+    <div style="width:460px;flex-shrink:0;padding:44px 52px;display:flex;flex-direction:column;justify-content:center;gap:22px;border-right:2px solid #e2dac8">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:600;letter-spacing:.1em;color:#c0573a">PROBABILISTIC OUTPUT</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:64px;line-height:.92;letter-spacing:-.03em;color:#1b1a17">Quantile<br>Forecasting</div>
+      <div style="font-size:26px;color:#6f6757;line-height:1.55">Instead of a single point forecast, predict a full distribution — each quantile level q gives a bound the true value falls below with probability q.</div>
+      <div style="height:2px;background:#e2dac8"></div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="width:14px;height:14px;border-radius:3px;background:#3a6ab0;flex-shrink:0"></div>
+          <span style="font-size:24px;color:#1b1a17"><strong>p10</strong> — lower bound (optimistic)</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="width:14px;height:14px;border-radius:3px;background:#c0573a;flex-shrink:0"></div>
+          <span style="font-size:24px;color:#1b1a17"><strong>p50</strong> — median forecast</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="width:14px;height:14px;border-radius:3px;background:#3a8050;flex-shrink:0"></div>
+          <span style="font-size:24px;color:#1b1a17"><strong>p90</strong> — upper bound (conservative)</span>
+        </div>
+      </div>
+    </div>
+    <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:24px 48px">
+      <svg sc-camel-view-box="0 0 720 280" style="width:100%;height:100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="band" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3a8050" stop-opacity="0.12"></stop>
+            <stop offset="100%" stop-color="#3a6ab0" stop-opacity="0.12"></stop>
+          </linearGradient>
+        </defs>
+        <!-- Axes -->
+        <line x1="60" y1="20" x2="60" y2="228" stroke="#cdc3af" stroke-width="1.5"></line>
+        <line x1="60" y1="228" x2="700" y2="228" stroke="#cdc3af" stroke-width="1.5"></line>
+        <!-- Y axis labels -->
+        <text x="52" y="60" font-family="Archivo,sans-serif" font-size="14" fill="#a99e8a" text-anchor="end">high</text>
+        <text x="52" y="148" font-family="Archivo,sans-serif" font-size="14" fill="#a99e8a" text-anchor="end">mid</text>
+        <text x="52" y="220" font-family="Archivo,sans-serif" font-size="14" fill="#a99e8a" text-anchor="end">low</text>
+        <!-- X axis time labels -->
+        <text x="120" y="248" font-family="Archivo,sans-serif" font-size="14" fill="#a99e8a" text-anchor="middle">t-4</text>
+        <text x="200" y="248" font-family="Archivo,sans-serif" font-size="14" fill="#a99e8a" text-anchor="middle">t-3</text>
+        <text x="280" y="248" font-family="Archivo,sans-serif" font-size="14" fill="#a99e8a" text-anchor="middle">t-2</text>
+        <text x="360" y="248" font-family="Archivo,sans-serif" font-size="14" fill="#a99e8a" text-anchor="middle">t-1</text>
+        <text x="440" y="248" font-family="Archivo,sans-serif" font-size="14" fill="#c0573a" text-anchor="middle" font-weight="700">t</text>
+        <text x="520" y="248" font-family="Archivo,sans-serif" font-size="14" fill="#a99e8a" text-anchor="middle">t+1</text>
+        <text x="600" y="248" font-family="Archivo,sans-serif" font-size="14" fill="#a99e8a" text-anchor="middle">t+2</text>
+        <text x="680" y="248" font-family="Archivo,sans-serif" font-size="14" fill="#a99e8a" text-anchor="middle">t+3</text>
+        <!-- Vertical divider: now vs forecast -->
+        <line x1="440" y1="20" x2="440" y2="228" stroke="#c0573a" stroke-width="1.5" stroke-dasharray="6,4"></line>
+        <text x="448" y="36" font-family="Space Grotesk,sans-serif" font-size="13" fill="#c0573a" font-weight="600">NOW</text>
+        <!-- Observed line (past) -->
+        <polyline points="120,148 200,120 280,155 360,108 440,130" fill="none" stroke="#1b1a17" stroke-width="2.5" stroke-linejoin="round"></polyline>
+        <!-- Circles on observed -->
+        <circle cx="120" cy="148" r="4" fill="#1b1a17"></circle><circle cx="200" cy="120" r="4" fill="#1b1a17"></circle><circle cx="280" cy="155" r="4" fill="#1b1a17"></circle><circle cx="360" cy="108" r="4" fill="#1b1a17"></circle><circle cx="440" cy="130" r="4" fill="#1b1a17"></circle>
+        <!-- p90 upper band (green) -->
+        <polyline points="440,130 520,100 600,78 680,62" fill="none" stroke="#3a8050" stroke-width="1.5" stroke-dasharray="6,3"></polyline>
+        <!-- p10 lower band (blue) -->
+        <polyline points="440,130 520,154 600,172 680,188" fill="none" stroke="#3a6ab0" stroke-width="1.5" stroke-dasharray="6,3"></polyline>
+        <!-- Shaded interval band -->
+        <polygon points="440,130 520,100 600,78 680,62 680,188 600,172 520,154 440,130" fill="url(#band)" opacity="0.9"></polygon>
+        <!-- p50 median (terracotta) -->
+        <polyline points="440,130 520,126 600,122 680,118" fill="none" stroke="#c0573a" stroke-width="2.5"></polyline>
+        <!-- Labels -->
+        <text x="688" y="66" font-family="Space Grotesk,sans-serif" font-size="15" fill="#3a8050" font-weight="700">p90</text>
+        <text x="688" y="122" font-family="Space Grotesk,sans-serif" font-size="15" fill="#c0573a" font-weight="700">p50</text>
+        <text x="688" y="192" font-family="Space Grotesk,sans-serif" font-size="15" fill="#3a6ab0" font-weight="700">p10</text>
+        <!-- "Observed" label -->
+        <text x="220" y="98" font-family="Archivo,sans-serif" font-size="14" fill="#1b1a17">observed</text>
+        <!-- Interval bracket -->
+        <text x="530" y="58" font-family="Archivo,sans-serif" font-size="13" fill="#6f6757" text-anchor="middle">prediction</text>
+        <text x="530" y="73" font-family="Archivo,sans-serif" font-size="13" fill="#6f6757" text-anchor="middle">interval</text>
+      </svg>
+    </div>
+  </div>
+  <div style="height:72px;flex-shrink:0;padding:0 72px;display:flex;align-items:center;justify-content:space-between;border-top:2px solid #e2dac8">
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a;letter-spacing:.08em">ADVANCED NEURAL NETWORKS</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a">18 / 21</span>
+  </div>
+</section>
+
+<!-- ═══ 19 · PINBALL LOSS ═══ -->
+<section data-label="19 · Pinball Loss" data-screen-label="19" data-speaker-notes="The pinball loss (also called quantile loss) is asymmetric: it penalizes under-prediction and over-prediction differently depending on the quantile level q. For q=0.9 the model is penalized 9x more for predicting too low than too high — forcing it to output a true 90th-percentile bound. Summing across quantiles gives calibrated, honest uncertainty intervals." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;display:flex;flex-direction:column">
+  <div style="height:96px;flex-shrink:0;padding:0 72px;display:flex;align-items:center;gap:16px;border-bottom:2px solid #e2dac8">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:10px 22px;border-radius:8px">TEMPORAL FUSION TRANSFORMER</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.16em;color:#a99e8a;font-weight:500">PINBALL LOSS</span>
+  </div>
+  <div style="flex:1;display:flex;min-height:0">
+    <div style="width:460px;flex-shrink:0;padding:44px 52px;display:flex;flex-direction:column;justify-content:center;gap:20px;border-right:2px solid #e2dac8">
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:600;letter-spacing:.1em;color:#c0573a">ASYMMETRIC LOSS</div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:64px;line-height:.92;letter-spacing:-.03em;color:#1b1a17">Pinball<br>Loss</div>
+      <div style="font-size:24px;color:#6f6757;line-height:1.55">Penalises under- and over-prediction <em>differently</em> — the imbalance forces the model to output the true q-th quantile.</div>
+      <div style="background:#fbf9f4;border:2px solid #e2dac8;border-radius:10px;padding:20px 24px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:16px;color:#c0573a;letter-spacing:.08em;margin-bottom:10px">FORMULA</div>
+        <div style="font-size:24px;color:#1b1a17;line-height:1.7">
+          L<sub>q</sub>(y, ŷ) =<br>
+          <span style="padding-left:20px">q · (y − ŷ) &nbsp;&nbsp;if y ≥ ŷ</span><br>
+          <span style="padding-left:20px">(1−q) · (ŷ − y) &nbsp;if y &lt; ŷ</span>
+        </div>
+      </div>
+      <div style="font-size:24px;color:#6f6757;line-height:1.55">For q = 0.9: under-predicting costs <span style="color:#c0573a;font-weight:700">9×</span> more than over-predicting.</div>
+    </div>
+    <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:24px 56px">
+      <svg sc-camel-view-box="0 0 620 300" style="width:100%;height:100%" xmlns="http://www.w3.org/2000/svg">
+        <!-- Grid lines -->
+        <line x1="60" y1="50" x2="580" y2="50" stroke="#e2dac8" stroke-width="1"></line>
+        <line x1="60" y1="110" x2="580" y2="110" stroke="#e2dac8" stroke-width="1"></line>
+        <line x1="60" y1="170" x2="580" y2="170" stroke="#e2dac8" stroke-width="1"></line>
+        <!-- Axes -->
+        <line x1="60" y1="30" x2="60" y2="230" stroke="#a99e8a" stroke-width="2"></line>
+        <line x1="40" y1="230" x2="590" y2="230" stroke="#a99e8a" stroke-width="2"></line>
+        <!-- Zero tick -->
+        <line x1="320" y1="225" x2="320" y2="235" stroke="#a99e8a" stroke-width="1.5"></line>
+        <text x="320" y="252" font-family="Archivo,sans-serif" font-size="15" fill="#6f6757" text-anchor="middle">0</text>
+        <!-- Axis labels -->
+        <text x="316" y="278" font-family="Archivo,sans-serif" font-size="16" fill="#6f6757" text-anchor="middle">prediction error (ŷ − y)</text>
+        <text x="36" y="134" font-family="Archivo,sans-serif" font-size="16" fill="#6f6757" text-anchor="middle" transform="rotate(-90 36 134)">Loss</text>
+        <!-- Direction hints -->
+        <text x="150" y="248" font-family="Space Grotesk,sans-serif" font-size="14" fill="#a99e8a" text-anchor="middle">← under-predict</text>
+        <text x="490" y="248" font-family="Space Grotesk,sans-serif" font-size="14" fill="#a99e8a" text-anchor="middle">over-predict →</text>
+        <!-- q=0.1: shallow left, steep right -->
+        <polyline points="80,192 320,230 570,48" fill="none" stroke="#3a6ab0" stroke-width="3" stroke-linejoin="round"></polyline>
+        <!-- q=0.5: symmetric -->
+        <polyline points="80,48 320,230 560,48" fill="none" stroke="#c0573a" stroke-width="3" stroke-linejoin="round"></polyline>
+        <!-- q=0.9: steep left, shallow right -->
+        <polyline points="80,48 320,230 560,192" fill="none" stroke="#3a8050" stroke-width="3" stroke-linejoin="round"></polyline>
+        <!-- Legend box isolated bottom-right — clear of all lines -->
+        <rect x="372" y="38" width="200" height="148" rx="8" fill="#fff" stroke="#e2dac8" stroke-width="1.5"></rect>
+        <line x1="388" y1="68" x2="416" y2="68" stroke="#3a6ab0" stroke-width="3"></line>
+        <text x="426" y="73" font-family="Space Grotesk,sans-serif" font-size="16" fill="#3a6ab0" font-weight="700">q = 0.1</text>
+        <text x="426" y="91" font-family="Archivo,sans-serif" font-size="13" fill="#6f6757">over-penalty ×9 heavier</text>
+        <line x1="388" y1="116" x2="416" y2="116" stroke="#c0573a" stroke-width="3"></line>
+        <text x="426" y="121" font-family="Space Grotesk,sans-serif" font-size="16" fill="#c0573a" font-weight="700">q = 0.5</text>
+        <text x="426" y="139" font-family="Archivo,sans-serif" font-size="13" fill="#6f6757">symmetric (MAE)</text>
+        <line x1="388" y1="162" x2="416" y2="162" stroke="#3a8050" stroke-width="3"></line>
+        <text x="426" y="167" font-family="Space Grotesk,sans-serif" font-size="16" fill="#3a8050" font-weight="700">q = 0.9</text>
+        <text x="426" y="185" font-family="Archivo,sans-serif" font-size="13" fill="#6f6757">under-penalty ×9 heavier</text>
+      </svg>
+    </div>
+  </div>
+  <div style="height:72px;flex-shrink:0;padding:0 72px;display:flex;align-items:center;justify-content:space-between;border-top:2px solid #e2dac8">
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a;letter-spacing:.08em">ADVANCED NEURAL NETWORKS</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a">19 / 21</span>
+  </div>
+</section>
+
+<!-- ═══ 20 · TFT RESULTS ═══ -->
+<section data-label="20 · TFT Results" data-screen-label="20" data-speaker-notes="TFT achieves state-of-the-art P50 and P90 quantile losses on datasets with rich static or observed inputs — outperforming DeepAR, CovTrans, Seq2Seq, and MQRNN. On the Volatility dataset TFT achieves 0.039 P50 loss versus 0.050 for DeepAR — a 22% improvement. Results are marked with * indicating statistical significance." style="width:100%;height:100%;background:#f3efe7;position:relative;overflow:hidden;">
+  <div style="position:absolute;top:0;left:0;right:0;height:100px;background:#f3efe7;display:flex;align-items:center;gap:16px;padding:0 72px;border-bottom:2px solid #e2dac8">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:10px 22px;border-radius:8px">TEMPORAL FUSION TRANSFORMER</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.16em;color:#a99e8a;font-weight:500">RESULTS</span>
+  </div>
+  <div style="position:absolute;top:100px;left:72px;right:72px;bottom:100px;display:flex;align-items:center;justify-content:center">
+    <img src="media/advanced-nn/image-06.png" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:10px" alt="TFT benchmark results">
+  </div>
+  <div style="position:absolute;bottom:0;left:0;right:0;height:100px;background:#f3efe7;display:flex;align-items:center;justify-content:space-between;padding:0 72px;border-top:2px solid #e2dac8">
+    <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:36px;color:#1b1a17;letter-spacing:-.01em">State-of-the-Art Quantile Forecasting</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a">20 / 21</span>
+  </div>
+</section><section data-label="13 · Nested Learning" data-screen-label="13" data-speaker-notes="Behrouz et al. from Google Research reframe deep learning as a system of nested, multi-level optimization problems — inspired by how the brain coordinates computations at multiple timescales. The 'illusion' is that traditional deep learning looks like a flat single-gradient-flow system when it's actually far more complex." style="width:100%;height:100%;background:#1b1a17;position:relative;overflow:hidden">
+  <div style="position:absolute;left:0;top:0;bottom:0;width:10px;background:#c0573a"></div>
+  <div style="height:100%;padding:80px 120px 80px 130px;display:flex;flex-direction:column;justify-content:center">
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:600;letter-spacing:.12em;color:#c0573a;margin-bottom:28px">RESEARCH PAPER · 03</div>
+    <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:104px;line-height:.9;letter-spacing:-.03em;color:#f3efe7;margin:0 0 40px">Nested<br>Learning</h2>
+    <p style="font-size:32px;color:#7a7060;line-height:1.5;max-width:1100px">The Illusion of Deep Learning Architecture — Behrouz, Razaviyayn, Zhong &amp; Mirrokni · Google Research.</p>
+  </div>
+  <div style="position:absolute;bottom:56px;right:80px;font-family:'Space Grotesk',sans-serif;font-size:24px;color:#2e2820">13 / 18</div>
+</section><section data-label="14 · NL Paper Title" data-screen-label="14" data-speaker-notes="The paper argues that deep learning is better understood as nested optimization problems at multiple levels and timescales — not a flat gradient descent on a monolithic objective. This view unifies pre-training, fine-tuning, and in-context learning under a single framework." style="width:100%;height:100%;background:#f3efe7;position:relative;overflow:hidden">
+  <div style="position:absolute;top:0;left:0;right:0;height:100px;background:#f3efe7;display:flex;align-items:center;gap:16px;padding:0 72px;border-bottom:2px solid #e2dac8">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:10px 22px;border-radius:8px">NESTED LEARNING</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.16em;color:#a99e8a;font-weight:500">PAPER</span>
+  </div>
+  <div style="position:absolute;top:100px;left:72px;right:72px;bottom:100px;display:flex;align-items:center;justify-content:center">
+    <img src="media/advanced-nn/image-07.png" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:10px" alt="Nested Learning paper title">
+  </div>
+  <div style="position:absolute;bottom:0;left:0;right:0;height:100px;background:#f3efe7;display:flex;align-items:center;justify-content:space-between;padding:0 72px;border-top:2px solid #e2dac8">
+    <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:36px;color:#1b1a17;letter-spacing:-.01em">Behrouz et al. · Google Research</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a">14 / 18</span>
+  </div>
+</section><section data-label="15 · NL Overview" data-screen-label="15" data-speaker-notes="The core paradigm (top): traditional deep learning appears as a single gradient flow; NL exposes it as nested multi-level optimization. Neuro-scientific motivation (middle): uniform/reusable structures and multi-timescale updates mirror neuroplasticity and brain oscillations. Core contributions (bottom): expressive optimizers, ICL unification, Continuum Memory Systems, and the HOPE continual learning module." style="width:100%;height:100%;background:#1b1a17;position:relative;overflow:hidden">
+  <div style="position:absolute;top:0;left:0;right:0;height:100px;background:#1b1a17;display:flex;align-items:center;gap:14px;padding:0 72px;border-bottom:2px solid #2a2520">
+    <span style="background:#c0573a;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.05em;padding:10px 24px;border-radius:8px">NESTED LEARNING</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.12em;color:#4a4438;font-weight:500">OVERVIEW</span>
+  </div>
+  <div style="position:absolute;top:100px;left:48px;right:48px;bottom:100px;display:flex;align-items:center;justify-content:center">
+    <img src="media/advanced-nn/image-08.png" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:10px" alt="Nested Learning overview infographic">
+  </div>
+  <div style="position:absolute;bottom:0;left:0;right:0;height:100px;background:#1b1a17;display:flex;align-items:center;justify-content:space-between;padding:0 72px;border-top:2px solid #2a2520">
+    <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:36px;color:#f3efe7;letter-spacing:-.01em">A New View of Machine Learning</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;color:#4a4438">15 / 18</span>
+  </div>
+</section>
+
+
+<!-- ═══ 19 · Q&A ═══ -->
+<section data-label="19 · Q&amp;A" data-screen-label="19" data-speaker-notes="Open the floor for questions. Key topics students often ask about: why Transformers replaced RNNs for NLP, how diffusion models compare to GANs in practice, and when to choose detection vs. segmentation. Encourage students to connect these architectures to their own research and thesis projects." style="width:100%;height:100%;background:#1b1a17;color:#f3efe7;font-family:'Archivo',sans-serif;display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative">
+  <div style="position:absolute;left:0;top:0;bottom:0;width:8px;background:#c0573a"></div>
+  <div style="position:absolute;right:0;top:0;bottom:0;width:8px;background:#c0573a"></div>
+
+  <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:36px;max-width:1200px;padding:0 120px">
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:600;letter-spacing:.18em;color:#c0573a">ADVANCED NEURAL NETWORKS · MACHINE LEARNING</span>
+
+    <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:160px;line-height:.82;letter-spacing:-.04em;color:#f3efe7">Q&amp;A</div>
+
+    <div style="width:80px;height:5px;background:#c0573a;border-radius:3px"></div>
+
+    <p style="font-size:32px;color:#7a7060;line-height:1.6;text-align:center">CNNs · RNNs &amp; LSTMs · Transformers<br>Generative Models · Object Detection<br>Attention · Nested Learning · TFT</p>
+  </div>
+
+  <div style="position:absolute;bottom:56px;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:0 80px">
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:24px;color:#2e2820;line-height:1.6">
+      <span style="display:block">Universidad Sergio Arboleda</span>
+      <span style="font-family:'Archivo',sans-serif;font-size:24px;color:#2a2018">Maestría en Analítica y Gerencia de Datos</span>
+    </div>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;color:#2e2820">21 / 21</span>
+  </div>
+</section>
+
+</x-import>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body></html>

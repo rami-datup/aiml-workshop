@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&amp;display=swap" rel="stylesheet">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] },
+  svg: { fontCache: 'global', scale: 1.05 },
+  startup: { typeset: false }
+};
+</script>
+<script id="MathJax-script" async="" src="vendor/mathjax-tex-svg.js"></script>
+<style>
+* { box-sizing: border-box; }
+mjx-container[display="true"] { display:block !important; text-align:center !important; margin:.3em 0 !important; }
+</style>
+</helmet>
+
+<x-import component-from-global-scope="deck-stage" from="./deck-stage.js" width="1920" height="1080" hint-size="100%,100%">
+
+<!-- ═══════════════════════════════ 01 · TITLE ═══════════════════════════════ -->
+<section data-label="01 · Title" data-screen-label="01" data-speaker-notes="Welcome. Today we cover activation functions — the non-linear building blocks that give neural networks their expressive power. We'll go from the basics (Linear, Sigmoid, ReLU) through GELU used in transformers, choosing activations by task, why non-linearity is necessary, and finally Softmax and Softmax for multilabel classification." style="width:100%;height:100%;background:#1b1a17;color:#f3efe7;font-family:'Archivo',sans-serif;padding:76px 104px;display:flex;flex-direction:column;justify-content:center;position:relative">
+  <div style="display:flex;gap:14px;margin-bottom:52px">
+    <span style="background:#c0573a;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.05em;padding:11px 26px;border-radius:8px">MACHINE LEARNING</span>
+    <span style="border:2px solid #2e2820;color:#6f6757;font-family:'Space Grotesk',sans-serif;font-weight:500;font-size:24px;letter-spacing:.12em;padding:9px 24px;border-radius:8px">ACTIVATION FUNCTIONS</span>
+  </div>
+  <h1 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:126px;line-height:.93;letter-spacing:-.03em;margin:0 0 44px">Activation<br>Functions</h1>
+  <p style="font-size:36px;line-height:1.5;color:#7a7060;max-width:1050px">Linear · Sigmoid · ReLU · GELU · Softmax — the non-linearities that give neural networks their expressive power.</p>
+  <div style="position:absolute;bottom:76px;left:104px;right:104px;display:flex;justify-content:space-between;align-items:flex-end">
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:24px;color:#4a4438;line-height:1.6">Universidad Sergio Arboleda<br><span style="font-weight:400;font-family:'Archivo',sans-serif;font-size:24px;color:#3a3028">Maestría en Analítica y Gerencia de Datos</span></div>
+    <div style="width:120px;height:6px;background:#c0573a;border-radius:3px"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ 02 · SIGMOID & ReLU ═══════════════════════════════ -->
+<section data-label="02 · Sigmoid &amp; ReLU" data-screen-label="02" data-speaker-notes="Every neuron applies g — the activation function — to its weighted sum z. Without it, deep networks have no more expressive power than a single linear model. Sigmoid maps z to (0,1), useful for probabilities. ReLU gates below zero and grows linearly above it, which lets gradients flow more efficiently." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:76px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:10px 22px;border-radius:8px">ACTIVATION FUNCTIONS</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.16em;color:#a99e8a;font-weight:500">SIGMOID &amp; ReLU</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:70px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">The activation function <em style="color:#c0573a;font-style:italic">g</em></h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 26px;line-height:1.4">Applied element-wise at every neuron: <span style="font-family:'Spectral',serif;font-style:italic">a = g(z)</span>, where <span style="font-family:'Spectral',serif;font-style:italic">z = <span style="font-weight:600">w</span>·<span style="font-weight:600">a</span><sup style="font-size:.6em;font-weight:400">[l-1]</sup> + b</span>.</p>
+  <div style="flex:1;display:flex;gap:28px">
+    <div style="flex:1.1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:18px;padding:36px 40px;display:flex;flex-direction:column;justify-content:center;gap:18px">
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;color:#c0573a;letter-spacing:.05em">GENERAL NEURON FORMULA</div>
+      <div style="font-family:'Spectral',serif;font-style:italic;font-size:44px;line-height:1.6">a<sup style="font-size:.55em;font-style:normal">[l]</sup><sub style="font-size:.55em;font-style:normal">j</sub><span style="font-style:normal"> = </span><span style="color:#c0573a">g</span><span style="font-style:normal">(</span><span style="font-weight:600">w</span><sub style="font-size:.55em;font-style:normal">j</sub><sup style="font-size:.55em;font-style:normal">[l]</sup><span style="font-style:normal"> · </span><span style="font-weight:600">a</span><sup style="font-size:.55em;font-style:normal">[l-1]</sup><span style="font-style:normal"> + </span><span style="color:#c08a2e">b</span><sub style="font-size:.55em;font-style:normal;color:#c08a2e">j</sub><sup style="font-size:.55em;font-style:normal;color:#c08a2e">[l]</sup><span style="font-style:normal">)</span></div>
+      <div style="font-size:27px;color:#6f6757;line-height:1.5">Without <strong style="color:#1b1a17">g</strong>, any deep network collapses to a single linear transformation — adding layers adds nothing.</div>
+    </div>
+    <div style="flex:1.9;display:flex;gap:24px">
+      <div style="flex:1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:18px;padding:30px 32px;display:flex;flex-direction:column;gap:12px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:38px">Sigmoid</div>
+        <div style="font-family:'Spectral',serif;font-size:32px;font-style:italic;color:#c0573a">g(z) <span style="font-style:normal">=</span> 1 / (1 + e<sup>−z</sup>)</div>
+        <svg sc-camel-view-box="0 0 200 130" style="width:100%;flex:1;min-height:90px">
+          <line x1="10" y1="65" x2="190" y2="65" stroke="#cdc3af" stroke-width="1.5"></line>
+          <line x1="100" y1="125" x2="100" y2="8" stroke="#cdc3af" stroke-width="1.5"></line>
+          <text x="184" y="59" font-size="12" fill="#a99e8a" font-family="Archivo,sans-serif">z</text>
+          <line x1="96" y1="21" x2="104" y2="21" stroke="#cdc3af" stroke-width="1.5"></line>
+          <text x="76" y="25" font-size="11" fill="#a99e8a" font-family="Archivo,sans-serif">1</text>
+          <path d="M12,116 C28,114 48,110 62,101 C74,93 80,81 90,68 C96,58 102,49 114,39 C128,28 152,18 188,16" stroke="#c0573a" stroke-width="3.5" fill="none" stroke-linecap="round"></path>
+        </svg>
+        <div style="font-size:24px;color:#a99e8a;font-family:'Space Grotesk',sans-serif">range: (0, 1)</div>
+      </div>
+      <div style="flex:1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:18px;padding:30px 32px;display:flex;flex-direction:column;gap:12px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:38px">ReLU</div>
+        <div style="font-family:'Spectral',serif;font-size:32px;font-style:italic;color:#c0573a">g(z) <span style="font-style:normal">=</span> max(0, z)</div>
+        <svg sc-camel-view-box="0 0 200 130" style="width:100%;flex:1;min-height:90px">
+          <line x1="10" y1="65" x2="190" y2="65" stroke="#cdc3af" stroke-width="1.5"></line>
+          <line x1="100" y1="125" x2="100" y2="8" stroke="#cdc3af" stroke-width="1.5"></line>
+          <text x="184" y="59" font-size="12" fill="#a99e8a" font-family="Archivo,sans-serif">z</text>
+          <polyline points="12,65 100,65 188,8" stroke="#c0573a" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"></polyline>
+        </svg>
+        <div style="font-size:24px;color:#a99e8a;font-family:'Space Grotesk',sans-serif">range: [0, ∞)</div>
+      </div>
+      <div style="flex:1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:18px;padding:30px 32px;display:flex;flex-direction:column;gap:12px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:38px">Linear</div>
+        <div style="font-family:'Spectral',serif;font-size:32px;font-style:italic;color:#2a3647">g(z) <span style="font-style:normal">=</span> z</div>
+        <svg sc-camel-view-box="0 0 200 130" style="width:100%;flex:1;min-height:90px">
+          <line x1="10" y1="65" x2="190" y2="65" stroke="#cdc3af" stroke-width="1.5"></line>
+          <line x1="100" y1="125" x2="100" y2="8" stroke="#cdc3af" stroke-width="1.5"></line>
+          <text x="184" y="59" font-size="12" fill="#a99e8a" font-family="Archivo,sans-serif">z</text>
+          <line x1="12" y1="118" x2="188" y2="12" stroke="#2a3647" stroke-width="3.5" stroke-linecap="round"></line>
+        </svg>
+        <div style="font-size:24px;color:#a99e8a;font-family:'Space Grotesk',sans-serif">range: ℝ (all reals)</div>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:14px;margin-top:18px;white-space:nowrap">
+    <span style="letter-spacing:.08em">ACTIVATION FUNCTIONS</span><span>02 / 23</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ 03 · THREE TYPES ═══════════════════════════════ -->
+<section data-label="03 · Linear Activation" data-screen-label="03" data-speaker-notes="The linear activation g(z)=z is also called 'no activation'. Any network using only linear activations collapses to a single linear model. Sigmoid's S-shape is differentiable everywhere and outputs a valid probability. ReLU's simplicity makes it computationally cheap and avoids gradient saturation for positive inputs." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:76px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:10px 22px;border-radius:8px">ACTIVATION FUNCTIONS</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.16em;color:#a99e8a;font-weight:500">THREE TYPES</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:70px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">Linear, Sigmoid &amp; ReLU</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 26px;line-height:1.4">The three foundational activations — choose based on your layer's purpose and the expected range of outputs.</p>
+  <div style="flex:1;display:flex;gap:26px">
+    <div style="flex:1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:18px;padding:30px 34px;display:flex;flex-direction:column;gap:10px">
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:38px">Linear</div>
+      <div style="font-size:22px;color:#a99e8a;font-family:'Space Grotesk',sans-serif;margin-bottom:4px">"no activation"</div>
+      <div style="font-family:'Spectral',serif;font-size:40px;font-style:italic;color:#2a3647">g(z) <span style="font-style:normal">=</span> z</div>
+      <svg sc-camel-view-box="0 0 200 150" style="width:100%;flex:1;min-height:80px">
+        <line x1="10" y1="75" x2="190" y2="75" stroke="#cdc3af" stroke-width="1.5"></line>
+        <line x1="100" y1="140" x2="100" y2="10" stroke="#cdc3af" stroke-width="1.5"></line>
+        <text x="183" y="69" font-size="12" fill="#a99e8a" font-family="Archivo,sans-serif">z</text>
+        <line x1="12" y1="138" x2="188" y2="12" stroke="#2a3647" stroke-width="4" stroke-linecap="round"></line>
+      </svg>
+      <div style="font-size:24px;color:#6f6757;line-height:1.45">Range: all ℝ<br><span style="color:#c0573a;font-weight:500">Output layer only</span> (regression)</div>
+    </div>
+    <div style="flex:1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:18px;padding:30px 34px;display:flex;flex-direction:column;gap:10px">
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:38px">Sigmoid σ</div>
+      <div style="font-size:22px;color:#a99e8a;font-family:'Space Grotesk',sans-serif;margin-bottom:4px">logistic function</div>
+      <div style="font-family:'Spectral',serif;font-size:34px;font-style:italic;color:#c0573a">g(z) <span style="font-style:normal">=</span> 1 / (1+e<sup>−z</sup>)</div>
+      <svg sc-camel-view-box="0 0 200 150" style="width:100%;flex:1;min-height:80px">
+        <line x1="10" y1="75" x2="190" y2="75" stroke="#cdc3af" stroke-width="1.5"></line>
+        <line x1="100" y1="140" x2="100" y2="10" stroke="#cdc3af" stroke-width="1.5"></line>
+        <text x="183" y="69" font-size="12" fill="#a99e8a" font-family="Archivo,sans-serif">z</text>
+        <line x1="96" y1="25" x2="104" y2="25" stroke="#cdc3af" stroke-width="1.5"></line>
+        <text x="75" y="29" font-size="11" fill="#a99e8a" font-family="Archivo,sans-serif">1</text>
+        <path d="M12,134 C28,132 48,127 63,117 C75,109 81,98 91,83 C98,71 104,61 116,50 C130,38 154,26 188,22" stroke="#c0573a" stroke-width="4" fill="none" stroke-linecap="round"></path>
+      </svg>
+      <div style="font-size:24px;color:#6f6757;line-height:1.45">Range: (0, 1)<br>Binary classification output</div>
+    </div>
+    <div style="flex:1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:18px;padding:30px 34px;display:flex;flex-direction:column;gap:10px">
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:38px">ReLU</div>
+      <div style="font-size:22px;color:#a99e8a;font-family:'Space Grotesk',sans-serif;margin-bottom:4px">Rectified Linear Unit</div>
+      <div style="font-family:'Spectral',serif;font-size:38px;font-style:italic;color:#c0573a">g(z) <span style="font-style:normal">=</span> max(0, z)</div>
+      <svg sc-camel-view-box="0 0 200 150" style="width:100%;flex:1;min-height:80px">
+        <line x1="10" y1="75" x2="190" y2="75" stroke="#cdc3af" stroke-width="1.5"></line>
+        <line x1="100" y1="140" x2="100" y2="10" stroke="#cdc3af" stroke-width="1.5"></line>
+        <text x="183" y="69" font-size="12" fill="#a99e8a" font-family="Archivo,sans-serif">z</text>
+        <polyline points="12,75 100,75 188,12" stroke="#c0573a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"></polyline>
+      </svg>
+      <div style="font-size:24px;color:#6f6757;line-height:1.45">Range: [0, ∞)<br><strong style="color:#1b1a17">Default for hidden layers</strong></div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:14px;margin-top:18px;white-space:nowrap">
+    <span style="letter-spacing:.08em">ACTIVATION FUNCTIONS</span><span>03 / 23</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ 04 · GELU DEFINITION ═══════════════════════════════ -->
+<section data-label="04 · GELU" data-screen-label="04" data-speaker-notes="GELU — Gaussian Error Linear Unit — stochastically gates inputs based on their magnitude: large positive inputs pass through, large negative inputs are dropped, and values near zero are gated probabilistically. The approximation uses tanh to make it practical for deep learning. GELU has replaced ReLU in most transformer architectures." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:76px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:10px 22px;border-radius:8px">GELU</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.16em;color:#a99e8a;font-weight:500">DEFINITION</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:70px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">Gaussian Error Linear Unit</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 22px;line-height:1.4">A smooth, probabilistically-motivated activation — <em>x</em> weighted by how likely it is to be positive under a standard normal.</p>
+  <div style="flex:1;display:flex;gap:30px;align-items:stretch">
+    <div style="flex:1.15;display:flex;flex-direction:column;gap:18px">
+      <div style="background:#fbf9f4;border:2px solid #e2dac8;border-radius:18px;padding:28px 36px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;color:#c0573a;letter-spacing:.05em;margin-bottom:12px">EXACT DEFINITION</div>
+        <div style="font-size:36px;font-family:'Spectral',serif;font-style:italic;line-height:1.5">GELU(x) <span style="font-style:normal">=</span> x <span style="font-style:normal">·</span> Φ(x)</div>
+        <div style="font-size:26px;color:#6f6757;margin-top:8px">where Φ(x) = P(X ≤ x), X ~ N(0,1)</div>
+      </div>
+      <div style="background:#fbf9f4;border:2px solid #e2dac8;border-radius:18px;padding:28px 36px;flex:1">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;color:#c0573a;letter-spacing:.05em;margin-bottom:12px">FAST APPROXIMATION</div>
+        <div style="font-size:28px">\[\text{GELU}(x)\approx 0.5\cdot x\cdot\!\left(1+\tanh\!\left[\sqrt{\tfrac{2}{\pi}}\!\left(x+0.044715\,x^3\right)\right]\right)\]</div>
+        <div style="font-size:25px;color:#6f6757;margin-top:10px;line-height:1.45">Smooth everywhere — unlike ReLU's non-differentiable kink at 0.<br>Used in <strong style="color:#1b1a17">BERT, GPT-2, GPT-3</strong> and most modern transformers.</div>
+      </div>
+    </div>
+    <div style="flex:1.2;background:#fbf9f4;border:2px solid #e2dac8;border-radius:18px;padding:20px 24px;display:flex;flex-direction:column;gap:12px">
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;color:#a99e8a;letter-spacing:.05em">GELU vs ReLU — MATPLOTLIB COMPARISON</div>
+      <img src="media/activation-functions/image-01.png" style="width:100%;flex:1;object-fit:contain;border-radius:8px;min-height:0">
+      <div style="font-size:24px;color:#6f6757;line-height:1.4">GELU has a small negative dip near x ≈ −0.17, which gives it richer gradient signal than ReLU's hard zero.</div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:14px;margin-top:18px;white-space:nowrap">
+    <span style="letter-spacing:.08em">ACTIVATION FUNCTIONS</span><span>04 / 23</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ 05 · GELU FEEDFORWARD BLOCK ═══════════════════════════════ -->
+<section data-label="05 · GELU Feedforward" data-screen-label="05" data-speaker-notes="In the transformer feedforward sublayer, the embedding dimension (768 for GPT-2 small) is first expanded 4× by a linear layer, then passed through GELU, then contracted back to 768 by a second linear layer. The expansion/contraction lets the network encode richer intermediate representations." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:76px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:10px 22px;border-radius:8px">GELU</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.16em;color:#a99e8a;font-weight:500">FEEDFORWARD BLOCK</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:70px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">GELU in the feedforward block</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 22px;line-height:1.4">The 4× expand → GELU → contract pattern used in every transformer feedforward sublayer.</p>
+  <div style="flex:1;display:flex;gap:30px;align-items:center">
+    <div style="flex:1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:18px;padding:24px 28px;display:flex;align-items:center;justify-content:center;min-height:0">
+      <img src="media/activation-functions/image-02.png" style="max-width:100%;max-height:580px;object-fit:contain;border-radius:8px">
+    </div>
+    <div style="width:380px;display:flex;flex-direction:column;gap:20px">
+      <div style="background:#fbf9f4;border:2px solid #e2dac8;border-radius:16px;padding:26px 30px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;color:#c0573a;margin-bottom:10px">4× EXPAND</div>
+        <div style="font-size:26px;color:#5f5747;line-height:1.5">768 → 3072 dimensions<br>Richer intermediate representations</div>
+      </div>
+      <div style="background:#fbf9f4;border:2px solid #e2dac8;border-radius:16px;padding:26px 30px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;color:#c0573a;margin-bottom:10px">GELU GATE</div>
+        <div style="font-size:26px;color:#5f5747;line-height:1.5">3072 → 3072, shapes unchanged<br>Smooth non-linear gate</div>
+      </div>
+      <div style="background:#fbf9f4;border:2px solid #e2dac8;border-radius:16px;padding:26px 30px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;color:#c0573a;margin-bottom:10px">4× CONTRACT</div>
+        <div style="font-size:26px;color:#5f5747;line-height:1.5">3072 → 768 dimensions<br>Returns to original embedding size</div>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:14px;margin-top:18px;white-space:nowrap">
+    <span style="letter-spacing:.08em">ACTIVATION FUNCTIONS</span><span>05 / 23</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ 06 · GELU IN TRANSFORMER ═══════════════════════════════ -->
+<section data-label="06 · Transformer Block" data-screen-label="06" data-speaker-notes="The full transformer block: input passes through LayerNorm, then masked multi-head attention with a residual connection, then another LayerNorm, then the feedforward sublayer (where GELU lives) with another residual. Outputs have the same shape as inputs. GELU is inside the 'Feed forward' box on the right." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:76px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:10px 22px;border-radius:8px">GELU</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.16em;color:#a99e8a;font-weight:500">TRANSFORMER ARCHITECTURE</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:70px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">The transformer block</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 22px;line-height:1.4">GELU appears inside every feedforward sublayer — the only non-linearity in the transformer block.</p>
+  <div style="flex:1;display:flex;gap:30px;align-items:stretch">
+    <div style="flex:1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:18px;padding:20px 24px;display:flex;align-items:center;justify-content:center">
+      <img src="media/activation-functions/image-03.png" style="max-width:100%;max-height:640px;object-fit:contain;border-radius:6px">
+    </div>
+    <div style="width:380px;display:flex;flex-direction:column;gap:20px;justify-content:center">
+      <div style="background:#fbf9f4;border:2px solid #e2dac8;border-radius:16px;padding:26px 30px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;color:#c0573a;margin-bottom:8px">KEY PROPERTY</div>
+        <div style="font-size:26px;color:#5f5747;line-height:1.5">Output has the same shape as input — the transformer block is a residual function, not a dimensional bottleneck.</div>
+      </div>
+      <div style="background:#1b1a17;border-radius:16px;padding:26px 30px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;color:#c08a2e;margin-bottom:8px">GELU LOCATION</div>
+        <div style="font-size:26px;color:#d4c9b8;line-height:1.5">Inside the "Feed forward" box: Linear → <strong style="color:#f3efe7">GELU</strong> → Linear</div>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:14px;margin-top:18px;white-space:nowrap">
+    <span style="letter-spacing:.08em">ACTIVATION FUNCTIONS</span><span>06 / 23</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ 07 · GPT ARCHITECTURE ═══════════════════════════════ -->
+<section data-label="07 · GPT Architecture" data-screen-label="07" data-speaker-notes="The full GPT model: tokenized text → token embedding → positional embedding → 12 stacked transformer blocks (each containing one GELU activation in its feedforward sublayer) → final LayerNorm → linear output layer projecting to vocabulary size (50,257). GELU appears 12 times — once per block." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:76px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:10px 22px;border-radius:8px">GELU</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.16em;color:#a99e8a;font-weight:500">GPT ARCHITECTURE</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:70px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">GELU throughout the GPT model</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 22px;line-height:1.4">12 transformer blocks × 1 GELU each = 12 GELU activations in GPT-2 small.</p>
+  <div style="flex:1;display:flex;gap:30px;align-items:stretch">
+    <div style="flex:1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:18px;padding:20px 24px;display:flex;align-items:center;justify-content:center">
+      <img src="media/activation-functions/image-04.png" style="max-width:100%;max-height:640px;object-fit:contain;border-radius:6px">
+    </div>
+    <div style="width:380px;display:flex;flex-direction:column;gap:20px;justify-content:center">
+      <div style="background:#fbf9f4;border:2px solid #e2dac8;border-radius:16px;padding:26px 30px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;color:#2a3647;margin-bottom:8px">GPT-2 SMALL</div>
+        <div style="font-size:26px;color:#5f5747;line-height:1.6">12 layers · 117M params<br>Embedding dim: 768<br>FFN hidden dim: 3072</div>
+      </div>
+      <div style="background:#fbf9f4;border:2px solid #e2dac8;border-radius:16px;padding:26px 30px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;color:#c0573a;margin-bottom:8px">WHY NOT ReLU?</div>
+        <div style="font-size:26px;color:#5f5747;line-height:1.5">GELU's smoothness and probabilistic gating consistently outperform ReLU on language tasks.</div>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:14px;margin-top:18px;white-space:nowrap">
+    <span style="letter-spacing:.08em">ACTIVATION FUNCTIONS</span><span>07 / 23</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ 08 · CHOOSING OUTPUT ACTIVATION ═══════════════════════════════ -->
+<section data-label="08 · Choosing Output Layer" data-screen-label="08" data-speaker-notes="The output layer activation is determined by your task. Binary classification: sigmoid to get a probability in (0,1). Regression where y can be negative: linear (no activation). Regression where y must be non-negative (e.g., house price): ReLU. The hidden layer choice is covered next." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:76px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:10px 22px;border-radius:8px">CHOOSING ACTIVATIONS</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.16em;color:#a99e8a;font-weight:500">OUTPUT LAYER</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:70px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">Choosing the output layer activation</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 26px;line-height:1.4">Match the activation to the range and semantics of your target variable <em style="font-family:'Spectral',serif">y</em>.</p>
+  <div style="flex:1;display:flex;gap:26px">
+    <div style="flex:1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:18px;padding:30px 36px;display:flex;flex-direction:column;justify-content:center;gap:22px">
+      <div style="display:flex;align-items:center;gap:20px;padding-bottom:22px;border-bottom:2px solid #e2dac8">
+        <div style="width:54px;height:54px;border-radius:50%;background:#c0573a;flex-shrink:0;display:flex;align-items:center;justify-content:center"><span style="color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px">σ</span></div>
+        <div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:30px">Sigmoid</div>
+          <div style="font-size:26px;color:#6f6757;margin-top:4px">Binary classification — <span style="font-family:'Spectral',serif;font-style:italic">y ∈ {0, 1}</span></div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:20px;padding-bottom:22px;border-bottom:2px solid #e2dac8">
+        <div style="width:54px;height:54px;border-radius:50%;background:#2a3647;flex-shrink:0;display:flex;align-items:center;justify-content:center"><span style="color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px">—</span></div>
+        <div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:30px">Linear</div>
+          <div style="font-size:26px;color:#6f6757;margin-top:4px">Regression — <span style="font-family:'Spectral',serif;font-style:italic">y</span> can be any real number (±)</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:20px">
+        <div style="width:54px;height:54px;border-radius:50%;background:#c08a2e;flex-shrink:0;display:flex;align-items:center;justify-content:center"><span style="color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16px">ReLU</span></div>
+        <div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:30px">ReLU</div>
+          <div style="font-size:26px;color:#6f6757;margin-top:4px">Regression — <span style="font-family:'Spectral',serif;font-style:italic">y ≥ 0</span> only (prices, counts…)</div>
+        </div>
+      </div>
+    </div>
+    <div style="flex:1.1;display:flex;flex-direction:column;gap:20px">
+      <div style="flex:1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:18px;padding:28px 34px;display:flex;flex-direction:column;justify-content:center">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;color:#a99e8a;letter-spacing:.06em;margin-bottom:12px">KERAS / TENSORFLOW</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:28px;line-height:1.8;background:#1b1a17;color:#f3efe7;border-radius:12px;padding:22px 28px">Dense(units=1, activation=<span style="color:#c0573a">'sigmoid'</span>)<br>Dense(units=1, activation=<span style="color:#c0573a">'linear'</span>)<br>Dense(units=1, activation=<span style="color:#c0573a">'relu'</span>)</div>
+      </div>
+      <div style="background:#1b1a17;border-radius:18px;padding:28px 34px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;color:#c08a2e;margin-bottom:10px">HIDDEN LAYERS?</div>
+        <div style="font-size:27px;color:#d4c9b8;line-height:1.5">Covered on the next slide — but the short answer is: <strong style="color:#f3efe7">almost always ReLU</strong>.</div>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:14px;margin-top:18px;white-space:nowrap">
+    <span style="letter-spacing:.08em">ACTIVATION FUNCTIONS</span><span>08 / 23</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ 09 · HIDDEN LAYERS SIGMOID PROBLEM ═══════════════════════════════ -->
+<section data-label="09 · Why Not Sigmoid Hidden" data-screen-label="09" data-speaker-notes="Sigmoid saturates: when z is very large or very small, g(z) is nearly flat, so the gradient ∂J/∂W ≈ 0. Gradient descent moves painfully slowly. ReLU avoids this for z &gt; 0 — the gradient of g(z) = max(0,z) is exactly 1 there — so training converges much faster." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:76px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:10px 22px;border-radius:8px">CHOOSING ACTIVATIONS</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.16em;color:#a99e8a;font-weight:500">HIDDEN LAYERS</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:70px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">Why sigmoid slows training</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 22px;line-height:1.4">Flat regions of σ produce near-zero gradients — gradient descent barely moves.</p>
+  <div style="flex:1;display:flex;gap:26px">
+    <div style="flex:1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:18px;padding:28px 34px;display:flex;flex-direction:column;gap:14px">
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:34px">Sigmoid — <span style="color:#c0573a">slower</span></div>
+      <div style="font-family:'Spectral',serif;font-size:32px;font-style:italic">g(z) <span style="font-style:normal">=</span> 1 / (1+e<sup>−z</sup>)</div>
+      <svg sc-camel-view-box="0 0 380 200" style="width:100%;flex:1;min-height:120px">
+        <line x1="20" y1="100" x2="360" y2="100" stroke="#cdc3af" stroke-width="1.5"></line>
+        <line x1="190" y1="190" x2="190" y2="15" stroke="#cdc3af" stroke-width="1.5"></line>
+        <text x="353" y="94" font-size="14" fill="#a99e8a" font-family="Archivo,sans-serif">z</text>
+        <path d="M25,178 C60,176 95,170 120,158 C140,148 155,133 174,114 C182,105 188,97 202,85 C218,72 240,60 265,48 C290,37 330,26 355,24" stroke="#c0573a" stroke-width="4" fill="none" stroke-linecap="round"></path>
+        <!-- flat region annotations -->
+        <text x="30" y="182" font-size="14" fill="#a99e8a" font-family="Archivo,sans-serif">flat →</text>
+        <text x="305" y="22" font-size="14" fill="#a99e8a" font-family="Archivo,sans-serif">← flat</text>
+      </svg>
+      <div style="background:#fbeee8;border-radius:12px;padding:18px 22px;font-size:26px;line-height:1.5">When <span style="font-family:'Spectral',serif;font-style:italic">g(z)</span> is flat:<br>\(\dfrac{\partial J}{\partial W} \approx 0\) &nbsp;→ &nbsp;gradient descent stalls</div>
+    </div>
+    <div style="flex:1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:18px;padding:28px 34px;display:flex;flex-direction:column;gap:14px">
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:34px">ReLU — <span style="color:#2a3647">faster</span></div>
+      <div style="font-family:'Spectral',serif;font-size:32px;font-style:italic">g(z) <span style="font-style:normal">=</span> max(0, z)</div>
+      <svg sc-camel-view-box="0 0 380 200" style="width:100%;flex:1;min-height:120px">
+        <line x1="20" y1="100" x2="360" y2="100" stroke="#cdc3af" stroke-width="1.5"></line>
+        <line x1="190" y1="190" x2="190" y2="15" stroke="#cdc3af" stroke-width="1.5"></line>
+        <text x="353" y="94" font-size="14" fill="#a99e8a" font-family="Archivo,sans-serif">z</text>
+        <polyline points="25,100 190,100 355,23" stroke="#2a3647" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"></polyline>
+        <text x="30" y="115" font-size="14" fill="#a99e8a" font-family="Archivo,sans-serif">flat (z &lt; 0)</text>
+        <text x="240" y="60" font-size="14" fill="#2a3647" font-family="Archivo,sans-serif">NOT flat</text>
+        <line x1="238" y1="63" x2="220" y2="75" stroke="#2a3647" stroke-width="1.5" marker-end="url(#ar)"></line>
+      </svg>
+      <div style="background:#e8eff7;border-radius:12px;padding:18px 22px;font-size:26px;line-height:1.5">For <span style="font-family:'Spectral',serif;font-style:italic">z &gt; 0</span>: gradient = 1 exactly<br>→ faster, more stable learning</div>
+    </div>
+    <div style="width:340px;background:#1b1a17;border-radius:18px;padding:28px 32px;display:flex;flex-direction:column;justify-content:center;gap:20px">
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;color:#c08a2e">RULE OF THUMB</div>
+      <div style="font-size:28px;color:#f3efe7;line-height:1.6">Use <strong>ReLU</strong> in hidden layers.<br><br>Sigmoid only for binary classification <em>output</em>.</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#84b9c8;line-height:1.7">activation='relu'<br><span style="color:#a99e8a"># hidden layers</span></div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:14px;margin-top:18px;white-space:nowrap">
+    <span style="letter-spacing:.08em">ACTIVATION FUNCTIONS</span><span>09 / 23</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ 10 · HIDDEN LAYER RECOMMENDATION ═══════════════════════════════ -->
+<section data-label="10 · Hidden Layer Recommendation" data-screen-label="10" data-speaker-notes="The standard recipe: ReLU throughout hidden layers, then match the output activation to the task. In TensorFlow/Keras you specify activation per Dense layer. The output layer activation matches what we just covered — sigmoid, linear, or relu depending on the target variable." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:76px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:10px 22px;border-radius:8px">CHOOSING ACTIVATIONS</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.16em;color:#a99e8a;font-weight:500">RECOMMENDATION</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:70px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">Default to ReLU for hidden layers</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 22px;line-height:1.4">Hidden layers: ReLU. Output layer: match to task.</p>
+  <div style="flex:1;display:flex;gap:28px">
+    <div style="flex:1.4;background:#1b1a17;border-radius:18px;padding:32px 40px;font-family:'JetBrains Mono',monospace;font-size:24px;line-height:1.62;color:#f3efe7;overflow:hidden">
+      <span style="color:#a99e8a;font-size:24px">from tf.keras.layers import Dense</span><br>
+      model = Sequential([<br>
+      &nbsp;&nbsp;Dense(units=25, activation=<span style="color:#c0573a">'relu'</span>),&nbsp;<span style="color:#6f6757;font-size:24px">← layer 1</span><br>
+      &nbsp;&nbsp;Dense(units=15, activation=<span style="color:#c0573a">'relu'</span>),&nbsp;<span style="color:#6f6757;font-size:24px">← layer 2</span><br>
+      &nbsp;&nbsp;Dense(units=1,&nbsp; activation=<span style="color:#84b9c8">'sigmoid'</span>)<span style="color:#6f6757;font-size:24px">← output</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#6f6757;font-size:24px">or 'linear'</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#6f6757;font-size:24px">or 'relu'</span><br>
+      ])
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:20px">
+      <div style="flex:1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:16px;padding:26px 30px;display:flex;flex-direction:column;justify-content:center">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;color:#c0573a;margin-bottom:12px">HIDDEN LAYERS</div>
+        <div style="font-size:27px;color:#5f5747;line-height:1.6">Use <strong style="color:#1b1a17">ReLU</strong> — fast, avoids saturation, computationally cheap, works well across most tasks.</div>
+      </div>
+      <div style="flex:1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:16px;padding:26px 30px;display:flex;flex-direction:column;justify-content:center">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;color:#c0573a;margin-bottom:12px">OUTPUT LAYER</div>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:25px;color:#5f5747">
+          <span>Binary → <strong style="color:#1b1a17">sigmoid</strong></span>
+          <span>Regression (±) → <strong style="color:#1b1a17">linear</strong></span>
+          <span>Regression (≥0) → <strong style="color:#1b1a17">relu</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:14px;margin-top:18px;white-space:nowrap">
+    <span style="letter-spacing:.08em">ACTIVATION FUNCTIONS</span><span>10 / 23</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ 11 · WHY ACTIVATIONS ═══════════════════════════════ -->
+<section data-label="11 · Linear Collapse" data-screen-label="11" data-speaker-notes="If every hidden layer uses a linear activation g(z)=z, then no matter how deep the network is, the entire computation is equivalent to a single linear transformation. This defeats the purpose of depth. The only exception: the output layer can be linear for regression tasks." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:76px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:10px 22px;border-radius:8px">WHY ACTIVATIONS?</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.16em;color:#a99e8a;font-weight:500">LINEAR COLLAPSE</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:70px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">Linear activations collapse deep networks</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 22px;line-height:1.4">Adding layers with g(z)=z adds no expressive power — depth becomes meaningless.</p>
+  <div style="flex:1;display:flex;gap:26px">
+    <div style="flex:1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:18px;padding:28px 34px;display:flex;flex-direction:column;gap:16px">
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;color:#a99e8a;letter-spacing:.06em">CASE 1 — ALL LINEAR (incl. output)</div>
+      <div style="font-size:27px;color:#6f6757;line-height:1.5;font-family:'Spectral',serif;font-style:italic">g(z) = z  for all layers</div>
+      <div style="font-size:36px;text-align:center;padding:12px 0">\[\vec{a}^{[4]} = W\vec{x} + b \quad \Longrightarrow \quad f(\vec{x}) = \vec{w}\cdot\vec{x} + b\]</div>
+      <div style="background:#fbeee8;border-left:6px solid #c0573a;border-radius:8px;padding:18px 22px;font-size:27px;color:#5f5747;line-height:1.5">Equivalent to <strong style="color:#c0573a">linear regression</strong> — the entire depth collapses to one linear model.</div>
+    </div>
+    <div style="flex:1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:18px;padding:28px 34px;display:flex;flex-direction:column;gap:16px">
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;color:#a99e8a;letter-spacing:.06em">CASE 2 — LINEAR HIDDEN + SIGMOID OUTPUT</div>
+      <div style="font-size:27px;color:#6f6757;line-height:1.5;font-family:'Spectral',serif;font-style:italic">g(z) = z  hidden,  σ(z)  output</div>
+      <div style="font-size:36px;text-align:center;padding:12px 0">\[\vec{a}^{[4]} = \sigma\!\left(\vec{w}_1^{[4]}\cdot\vec{a}^{[3]} + b_1^{[4]}\right)\]</div>
+      <div style="background:#e8eff7;border-left:6px solid #2a3647;border-radius:8px;padding:18px 22px;font-size:27px;color:#5f5747;line-height:1.5">Equivalent to <strong style="color:#2a3647">logistic regression</strong> — depth adds no new capability.</div>
+    </div>
+    <div style="width:310px;background:#1b1a17;border-radius:18px;padding:28px 30px;display:flex;flex-direction:column;justify-content:center;gap:20px">
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;color:#c0573a">CONCLUSION</div>
+      <div style="font-size:27px;color:#f3efe7;line-height:1.6">Never use linear activations in hidden layers.</div>
+      <div style="font-size:26px;color:#8a8070;line-height:1.5">Use <strong style="color:#c0573a">ReLU</strong> — it preserves the benefit of depth.</div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:14px;margin-top:18px;white-space:nowrap">
+    <span style="letter-spacing:.08em">ACTIVATION FUNCTIONS</span><span>11 / 23</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ 12 · ALGEBRAIC PROOF ═══════════════════════════════ -->
+<section data-label="12 · Algebraic Proof" data-screen-label="12" data-speaker-notes="The algebra is simple. With a single input x and two layers, each with g(z)=z: a^[1] = w1*x + b1. Then a^[2] = w2*(w1*x + b1) + b2 = (w2*w1)*x + (w2*b1 + b2) = w*x + b. The composition of two linear functions is still linear. By induction, any depth of linear layers is one linear layer." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:76px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:10px 22px;border-radius:8px">WHY ACTIVATIONS?</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.16em;color:#a99e8a;font-weight:500">ALGEBRAIC PROOF</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:70px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">The algebra confirms it</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 22px;line-height:1.4">Two linear layers with one input — a composition of linear functions is still linear.</p>
+  <div style="flex:1;display:flex;gap:28px">
+    <div style="flex:1.5;background:#fbf9f4;border:2px solid #e2dac8;border-radius:18px;padding:32px 44px;display:flex;flex-direction:column;justify-content:center;gap:4px">
+      <div style="font-size:34px;line-height:2.0">\[a^{[1]} = w_1^{[1]}\, x + b_1^{[1]}\]</div>
+      <div style="font-size:34px;line-height:2.0">\[a^{[2]} = w_1^{[2]}\, a^{[1]} + b_1^{[2]}\]</div>
+      <div style="font-size:34px;line-height:2.0">\[\phantom{a^{[2]}} = w_1^{[2]}\!\left(w_1^{[1]}\, x + b_1^{[1]}\right) + b_1^{[2]}\]</div>
+      <div style="font-size:34px;line-height:2.0">\[\phantom{a^{[2]}} = \underbrace{w_1^{[2]} w_1^{[1]}}_{w}\, x + \underbrace{w_1^{[2]}\, b_1^{[1]} + b_1^{[2]}}_{b}\]</div>
+      <div style="font-size:36px;line-height:2.0">\[\phantom{a^{[2]}} = w\,x + b \quad\Longrightarrow\quad f(x) = wx+b\]</div>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:20px;justify-content:center">
+      <div style="background:#fbf9f4;border:2px solid #e2dac8;border-radius:16px;padding:26px 30px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;color:#c0573a;margin-bottom:10px">SETUP</div>
+        <div style="font-size:27px;color:#5f5747;line-height:1.5">One feature x, two layers, both with g(z) = z</div>
+      </div>
+      <div style="background:#fbf9f4;border:2px solid #e2dac8;border-radius:16px;padding:26px 30px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;color:#c0573a;margin-bottom:10px">RESULT</div>
+        <div style="font-size:27px;color:#5f5747;line-height:1.5">Two layers collapse to f(x) = wx + b — indistinguishable from one layer.</div>
+      </div>
+      <div style="background:#1b1a17;border-radius:16px;padding:26px 30px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;color:#c08a2e;margin-bottom:10px">BY INDUCTION</div>
+        <div style="font-size:27px;color:#f3efe7;line-height:1.5">Any depth of linear hidden layers is still one linear transformation.</div>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:14px;margin-top:18px;white-space:nowrap">
+    <span style="letter-spacing:.08em">ACTIVATION FUNCTIONS</span><span>12 / 23</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ 13 · DEMAND PREDICTION ═══════════════════════════════ -->
+<section data-label="13 · Demand Prediction" data-screen-label="13" data-speaker-notes="The demand prediction network with price, shipping cost, marketing, and material as inputs, mapping to affordability, awareness, and perceived quality, then to 'top seller?'. If all g(z)=z, the output is just a linear combination of the inputs — identical to a linear regression. No matter how many neurons or layers: no non-linearity means no benefit over linear regression." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:76px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:10px 22px;border-radius:8px">WHY ACTIVATIONS?</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.16em;color:#a99e8a;font-weight:500">INTUITION</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:70px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">Any deep linear network ≡ linear regression</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 22px;line-height:1.4">The demand prediction example — four inputs, one hidden layer, one output. If g(z)=z:</p>
+  <div style="flex:1;display:flex;gap:28px;align-items:stretch">
+    <div style="flex:1.3;background:#fbf9f4;border:2px solid #e2dac8;border-radius:18px;padding:28px 36px;display:flex;flex-direction:column;justify-content:center;gap:20px">
+      <!-- simple network diagram SVG -->
+      <svg sc-camel-view-box="0 0 480 320" style="width:100%;flex:1;min-height:200px">
+        <!-- input labels -->
+        <text x="12" y="60" font-size="16" fill="#c08a2e" font-family="Archivo,sans-serif">price</text>
+        <text x="12" y="120" font-size="16" fill="#c08a2e" font-family="Archivo,sans-serif">shipping cost</text>
+        <text x="12" y="180" font-size="16" fill="#c08a2e" font-family="Archivo,sans-serif">marketing</text>
+        <text x="12" y="240" font-size="16" fill="#c08a2e" font-family="Archivo,sans-serif">material</text>
+        <!-- input nodes -->
+        <circle cx="130" cy="56" r="18" fill="none" stroke="#c08a2e" stroke-width="2.5"></circle>
+        <circle cx="130" cy="116" r="18" fill="none" stroke="#c08a2e" stroke-width="2.5"></circle>
+        <circle cx="130" cy="176" r="18" fill="none" stroke="#c08a2e" stroke-width="2.5"></circle>
+        <circle cx="130" cy="236" r="18" fill="none" stroke="#c08a2e" stroke-width="2.5"></circle>
+        <!-- connections 4→3 -->
+        <line x1="148" y1="56" x2="230" y2="86" stroke="#cdc3af" stroke-width="1.2"></line>
+        <line x1="148" y1="56" x2="230" y2="166" stroke="#cdc3af" stroke-width="1.2"></line>
+        <line x1="148" y1="56" x2="230" y2="246" stroke="#cdc3af" stroke-width="1.2"></line>
+        <line x1="148" y1="116" x2="230" y2="86" stroke="#cdc3af" stroke-width="1.2"></line>
+        <line x1="148" y1="116" x2="230" y2="166" stroke="#cdc3af" stroke-width="1.2"></line>
+        <line x1="148" y1="116" x2="230" y2="246" stroke="#cdc3af" stroke-width="1.2"></line>
+        <line x1="148" y1="176" x2="230" y2="86" stroke="#cdc3af" stroke-width="1.2"></line>
+        <line x1="148" y1="176" x2="230" y2="166" stroke="#cdc3af" stroke-width="1.2"></line>
+        <line x1="148" y1="176" x2="230" y2="246" stroke="#cdc3af" stroke-width="1.2"></line>
+        <line x1="148" y1="236" x2="230" y2="86" stroke="#cdc3af" stroke-width="1.2"></line>
+        <line x1="148" y1="236" x2="230" y2="166" stroke="#cdc3af" stroke-width="1.2"></line>
+        <line x1="148" y1="236" x2="230" y2="246" stroke="#cdc3af" stroke-width="1.2"></line>
+        <!-- hidden nodes -->
+        <circle cx="248" cy="86" r="22" fill="none" stroke="#2a3647" stroke-width="3"></circle>
+        <text x="244" y="92" font-size="15" fill="#c0573a" font-family="Spectral,serif" font-style="italic">g</text>
+        <circle cx="248" cy="166" r="22" fill="none" stroke="#2a3647" stroke-width="3"></circle>
+        <text x="244" y="172" font-size="15" fill="#c0573a" font-family="Spectral,serif" font-style="italic">g</text>
+        <circle cx="248" cy="246" r="22" fill="none" stroke="#2a3647" stroke-width="3"></circle>
+        <text x="244" y="252" font-size="15" fill="#c0573a" font-family="Spectral,serif" font-style="italic">g</text>
+        <!-- hidden labels -->
+        <text x="278" y="82" font-size="14" fill="#6f6757" font-family="Archivo,sans-serif">affordability</text>
+        <text x="278" y="162" font-size="14" fill="#6f6757" font-family="Archivo,sans-serif">awareness</text>
+        <text x="278" y="242" font-size="14" fill="#6f6757" font-family="Archivo,sans-serif">perc. quality</text>
+        <!-- connections 3→1 -->
+        <line x1="270" y1="86" x2="370" y2="166" stroke="#cdc3af" stroke-width="1.2"></line>
+        <line x1="270" y1="166" x2="370" y2="166" stroke="#cdc3af" stroke-width="1.2"></line>
+        <line x1="270" y1="246" x2="370" y2="166" stroke="#cdc3af" stroke-width="1.2"></line>
+        <!-- output node -->
+        <circle cx="390" cy="166" r="24" fill="none" stroke="#c0573a" stroke-width="3"></circle>
+        <text x="386" y="172" font-size="15" fill="#c0573a" font-family="Spectral,serif" font-style="italic">g</text>
+        <!-- output label -->
+        <text x="420" y="162" font-size="14" fill="#c0573a" font-family="Archivo,sans-serif">top seller?</text>
+        <!-- g=z label -->
+        <text x="190" y="310" font-size="18" fill="#c0573a" font-family="Spectral,serif" font-style="italic">g(z) = z</text>
+      </svg>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:20px;justify-content:center">
+      <div style="font-size:34px;text-align:center">\[f(\vec{x}) = \vec{w}\cdot\vec{x} + b\]</div>
+      <div style="background:#fbeee8;border-left:6px solid #c0573a;border-radius:12px;padding:22px 28px;font-size:27px;color:#5f5747;line-height:1.55">If all activations are linear, the output is just a <strong style="color:#c0573a">linear combination of inputs</strong> — no different from linear regression, regardless of depth.</div>
+      <div style="background:#fbf9f4;border:2px solid #e2dac8;border-radius:12px;padding:22px 28px;font-size:27px;color:#5f5747;line-height:1.55">The network <strong style="color:#1b1a17">can only learn linear decision boundaries</strong> — it cannot detect affordability or awareness as non-linear combinations of price and shipping cost.</div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:14px;margin-top:18px;white-space:nowrap">
+    <span style="letter-spacing:.08em">ACTIVATION FUNCTIONS</span><span>13 / 23</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ 14 · SOFTMAX INTRO ═══════════════════════════════ -->
+<section data-label="14 · Softmax" data-screen-label="14" data-speaker-notes="Softmax generalizes sigmoid to N mutually exclusive classes. The output vector sums to 1 and each entry is interpretable as P(y=j|x). For 10-class classification (like MNIST digits), the output layer has 10 units with softmax. In the network: z_j is computed per neuron, then all z values are normalized together through softmax." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:76px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+    <span style="background:#2a3647;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:10px 22px;border-radius:8px">SOFTMAX</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.16em;color:#a99e8a;font-weight:500">MULTICLASS CLASSIFICATION</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:70px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">Softmax — multiclass classification</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 22px;line-height:1.4">Generalizes sigmoid: one output neuron per class, all outputs sum to 1.</p>
+  <div style="flex:1;display:flex;gap:28px">
+    <div style="flex:1.2;background:#fbf9f4;border:2px solid #e2dac8;border-radius:18px;padding:28px 36px;display:flex;flex-direction:column;gap:16px">
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;color:#2a3647;letter-spacing:.05em">THE SOFTMAX FUNCTION</div>
+      <div style="font-size:36px;padding:6px 0">\[a_j = \frac{e^{z_j}}{\displaystyle\sum_{k=1}^{N} e^{z_k}} = P(y=j\mid\vec{x})\]</div>
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:26px;color:#5f5747;line-height:1.5">
+        <div>• Each <span style="font-family:'Spectral',serif;font-style:italic">a<sub>j</sub> ∈ (0, 1)</span></div>
+        <div>• The outputs sum to exactly 1: <span style="font-family:'Spectral',serif;font-style:italic">Σa<sub>j</sub> = 1</span></div>
+        <div>• <em>N</em> = number of classes</div>
+        <div>• Unlike sigmoid, each <span style="font-family:'Spectral',serif;font-style:italic">a<sub>j</sub></span> depends on <strong>all</strong> z values</div>
+      </div>
+    </div>
+    <div style="flex:1.3;background:#fbf9f4;border:2px solid #e2dac8;border-radius:18px;padding:28px 36px;display:flex;flex-direction:column;gap:14px">
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;color:#2a3647;letter-spacing:.05em">NETWORK FOR 10-CLASS CLASSIFICATION</div>
+      <div style="display:flex;gap:16px;align-items:center;flex:1">
+        <!-- simple NN diagram -->
+        <svg sc-camel-view-box="0 0 260 380" style="height:100%;max-height:360px;flex-shrink:0">
+          <!-- x input -->
+          <text x="8" y="190" font-size="20" fill="#c08a2e" font-family="Spectral,serif" font-style="italic" font-weight="700">x⃗</text>
+          <line x1="30" y1="190" x2="55" y2="190" stroke="#c08a2e" stroke-width="2.5" marker-end="url(#arw)"></line>
+          <!-- hidden 1 (25) -->
+          <rect x="58" y="30" width="36" height="320" rx="18" fill="none" stroke="#2a3647" stroke-width="2.5"></rect>
+          <text x="62" y="200" font-size="13" fill="#a99e8a" font-family="Archivo,sans-serif">25</text>
+          <text x="50" y="380" font-size="12" fill="#a99e8a" font-family="Archivo,sans-serif">ReLU</text>
+          <!-- hidden 2 (15) -->
+          <line x1="94" y1="190" x2="118" y2="190" stroke="#a99e8a" stroke-width="1.5"></line>
+          <rect x="120" y="60" width="36" height="262" rx="18" fill="none" stroke="#2a3647" stroke-width="2.5"></rect>
+          <text x="124" y="200" font-size="13" fill="#a99e8a" font-family="Archivo,sans-serif">15</text>
+          <text x="112" y="350" font-size="12" fill="#a99e8a" font-family="Archivo,sans-serif">ReLU</text>
+          <!-- output (10) -->
+          <line x1="156" y1="190" x2="180" y2="190" stroke="#a99e8a" stroke-width="1.5"></line>
+          <rect x="182" y="20" width="38" height="342" rx="19" fill="none" stroke="#2a3647" stroke-width="3"></rect>
+          <text x="186" y="200" font-size="13" fill="#2a3647" font-family="Archivo,sans-serif" font-weight="600">10</text>
+          <text x="170" y="380" font-size="12" fill="#2a3647" font-family="Archivo,sans-serif" font-weight="600">softmax</text>
+          <!-- output arrow -->
+          <line x1="220" y1="190" x2="244" y2="190" stroke="#2a3647" stroke-width="2"></line>
+          <text x="248" y="186" font-size="18" fill="#2a3647" font-family="Spectral,serif" font-style="italic" font-weight="700">a⃗<tspan dy="-8" font-size="12" font-style="normal">[3]</tspan></text>
+        </svg>
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:24px;color:#5f5747;line-height:1.6">
+          <div><span style="font-family:'Spectral',serif;font-style:italic">z<sub>1</sub></span> = <span style="font-family:'Spectral',serif;font-style:italic">w⃗<sub>1</sub>·a⃗<sup>[2]</sup> + b<sub>1</sub></span></div>
+          <div style="color:#a99e8a;font-size:20px">⋮</div>
+          <div><span style="font-family:'Spectral',serif;font-style:italic">z<sub>10</sub></span> = <span style="font-family:'Spectral',serif;font-style:italic">w⃗<sub>10</sub>·a⃗<sup>[2]</sup> + b<sub>10</sub></span></div>
+          <div style="margin-top:8px;color:#a99e8a;font-size:20px">Then softmax normalizes:</div>
+          <div><span style="font-family:'Spectral',serif;font-style:italic">a<sub>j</sub></span> = <span style="font-family:'Spectral',serif;font-style:italic">e<sup>z<sub>j</sub></sup></span> / <span style="font-family:'Spectral',serif;font-style:italic">(e<sup>z<sub>1</sub></sup>+…+e<sup>z<sub>10</sub></sup>)</span></div>
+          <div style="color:#2a3647;font-weight:600;font-family:'Space Grotesk',sans-serif;font-size:22px">= P(y=j | x⃗)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:14px;margin-top:18px;white-space:nowrap">
+    <span style="letter-spacing:.08em">ACTIVATION FUNCTIONS</span><span>14 / 23</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ 15 · TF NAIVE ═══════════════════════════════ -->
+<section data-label="15 · TF Naive" data-screen-label="15" data-om-validate="slide" data-speaker-notes="The naive TensorFlow implementation puts softmax directly in the Dense output layer. This works in principle — SparseCategoricalCrossentropy computes the loss from the probability outputs. But it is numerically unstable: when z values are large, e^z can overflow to infinity. A better version exists." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:76px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+    <span style="background:#2a3647;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:10px 22px;border-radius:8px">SOFTMAX</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.16em;color:#a99e8a;font-weight:500">TENSORFLOW — NAIVE</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:70px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">Naive TensorFlow implementation</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 22px;line-height:1.4">Correct but numerically unstable — a better version exists.</p>
+  <div style="flex:1;display:flex;gap:28px">
+    <div style="flex:1.5;background:#1b1a17;border-radius:18px;padding:28px 36px;font-family:'JetBrains Mono',monospace;font-size:26px;line-height:1.68;color:#f3efe7;overflow:hidden">
+      <span style="color:#a99e8a;font-size:22px">❶ specify model</span><br>
+      model = Sequential([<br>
+      &nbsp;&nbsp;Dense(25, activation=<span style="color:#c0573a">'relu'</span>),<br>
+      &nbsp;&nbsp;Dense(15, activation=<span style="color:#c0573a">'relu'</span>),<br>
+      &nbsp;&nbsp;Dense(10, activation=<span style="color:#c0573a">'softmax'</span>)<br>
+      ])<br><br>
+      <span style="color:#a99e8a;font-size:22px">❷ specify loss</span><br>
+      model.compile(<br>
+      &nbsp;&nbsp;loss=<span style="color:#84b9c8">SparseCategoricalCrossentropy</span>()<br>
+      )<br><br>
+      <span style="color:#a99e8a;font-size:22px">❸ train</span><br>
+      model.fit(X, Y, epochs=100)
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:20px;justify-content:center">
+      <div style="background:#fbf9f4;border:2px solid #e2dac8;border-radius:16px;padding:26px 30px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;color:#a99e8a;margin-bottom:8px">HOW IT WORKS</div>
+        <div style="font-size:26px;color:#5f5747;line-height:1.55">Network outputs probabilities <span style="font-family:'Spectral',serif;font-style:italic">a<sub>j</sub></span> from the softmax layer, then loss = −log(a<sub>y</sub>).</div>
+      </div>
+      <div style="background:#fbeee8;border:2px solid #e8c8b8;border-radius:16px;padding:26px 30px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:26px;color:#c0573a;margin-bottom:10px">⚠ Numerically unstable</div>
+        <div style="font-size:26px;color:#5f5747;line-height:1.55">For large z: e<sup>z</sup> overflows to ∞. The better implementation keeps z as a logit and lets TF compute the loss internally.</div>
+      </div>
+      <div style="background:#fbf9f4;border:2px solid #e2dac8;border-radius:16px;padding:22px 28px;font-family:'JetBrains Mono',monospace;font-size:23px;color:#6f6757">
+        <span style="color:#a99e8a"># Better: use from_logits=True</span><br>
+        <span style="color:#a99e8a"># (see slides 19–20)</span>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:14px;margin-top:18px;white-space:nowrap">
+    <span style="letter-spacing:.08em">ACTIVATION FUNCTIONS</span><span>15 / 23</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ 16 · NUMERICAL PRECISION ═══════════════════════════════ -->
+<section data-label="16 · Numerical Precision" data-screen-label="16" data-speaker-notes="Floating-point arithmetic has limited precision. The two options shown demonstrate this: 2/10000 = 0.0002 exactly, but computing (1+1/10000) - (1-1/10000) should also give 0.0002 — and it does in exact arithmetic — but floating-point rounding can introduce small errors. The same issue affects softmax: computing e^z / sum(e^z) can lose precision when values are extreme." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:76px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+    <span style="background:#2a3647;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:10px 22px;border-radius:8px">SOFTMAX</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.16em;color:#a99e8a;font-weight:500">NUMERICAL PRECISION</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:70px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">The floating-point precision problem</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 22px;line-height:1.4">Two algebraically equivalent expressions can differ in floating-point accuracy.</p>
+  <div style="flex:1;display:flex;gap:28px">
+    <div style="flex:1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:18px;padding:28px 36px;display:flex;flex-direction:column;gap:20px">
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;color:#2a3647;margin-bottom:4px">TWO EQUIVALENT EXPRESSIONS</div>
+      <div style="background:#1b1a17;border-radius:12px;padding:24px 30px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:22px;color:#c08a2e;margin-bottom:12px">option 1 — direct</div>
+        <div style="font-size:42px;color:#f3efe7;text-align:center">\[x = \frac{2}{10{,}000}\]</div>
+      </div>
+      <div style="background:#1b1a17;border-radius:12px;padding:24px 30px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:22px;color:#c08a2e;margin-bottom:12px">option 2 — via intermediate values</div>
+        <div style="font-size:36px;color:#f3efe7;text-align:center">\[x = \!\left(1+\frac{1}{10{,}000}\right) - \!\left(1-\frac{1}{10{,}000}\right)\]</div>
+      </div>
+      <div style="font-size:26px;color:#6f6757;line-height:1.5">Both equal 0.0002 in exact arithmetic. But option 2 introduces rounding errors in the intermediate values, losing decimal places of precision.</div>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:22px;justify-content:center">
+      <div style="background:#fbf9f4;border:2px solid #e2dac8;border-radius:18px;padding:28px 34px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;color:#2a3647;margin-bottom:10px">SAME ISSUE IN SOFTMAX</div>
+        <div style="font-size:26px;color:#5f5747;line-height:1.55">Computing a<sub>j</sub> = e<sup>z<sub>j</sub></sup> / Σe<sup>z<sub>k</sub></sup> then −log(a<sub>j</sub>) compounds rounding errors.<br><br>Feeding z directly into the loss function lets TensorFlow use a numerically stable algorithm.</div>
+      </div>
+      <div style="background:#1b1a17;border-radius:18px;padding:28px 34px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;color:#c08a2e;margin-bottom:10px">THE FIX</div>
+        <div style="font-size:27px;color:#f3efe7;line-height:1.6">Set the output layer to <code style="background:#2a3647;padding:2px 8px;border-radius:5px;font-family:'JetBrains Mono'">activation='linear'</code> and use <code style="background:#2a3647;padding:2px 8px;border-radius:5px;font-family:'JetBrains Mono'">from_logits=True</code> in the loss.</div>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:14px;margin-top:18px;white-space:nowrap">
+    <span style="letter-spacing:.08em">ACTIVATION FUNCTIONS</span><span>16 / 23</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ 17 · ACCURATE BINARY LOSS ═══════════════════════════════ -->
+<section data-label="17 · Accurate Binary Loss" data-screen-label="17" data-speaker-notes="For binary classification: the standard loss uses a = sigmoid(z) and computes -y*log(a) - (1-y)*log(1-a). The accurate version keeps z as a logit and expands the loss to work directly with z — TensorFlow can then use its log-sum-exp trick internally. In code: change output activation to 'linear' and use BinaryCrossentropy(from_logits=True)." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:76px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+    <span style="background:#2a3647;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:10px 22px;border-radius:8px">SOFTMAX</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.16em;color:#a99e8a;font-weight:500">ACCURATE BINARY LOSS</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:70px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">Numerically accurate loss: binary</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 22px;line-height:1.4">Keep z as a logit — let TensorFlow compute the loss from z directly.</p>
+  <div style="flex:1;display:flex;gap:26px">
+    <div style="flex:1.3;display:flex;flex-direction:column;gap:20px;min-width:0">
+      <div style="flex:1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:18px;padding:26px 34px;display:flex;flex-direction:column;gap:14px;min-width:0">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;color:#a99e8a;letter-spacing:.05em">ORIGINAL LOSS (uses a)</div>
+        <div style="font-size:30px">\[\mathcal{L}(a,y) = -y\log a \;-\; (1-y)\log(1-a)\]</div>
+        <div style="font-size:26px;color:#6f6757;line-height:1.5">where <span style="font-family:'Spectral',serif;font-style:italic">a = g(z) = 1/(1+e<sup>−z</sup>)</span>. Rounding error in a propagates into the log.</div>
+      </div>
+      <div style="flex:1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:18px;padding:26px 34px;display:flex;flex-direction:column;gap:14px;min-width:0">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;color:#2a3647;letter-spacing:.05em">ACCURATE LOSS (uses z directly)</div>
+        <div style="font-size:28px">\[\mathcal{L}(z,y) = -y\log\!\frac{1}{1+e^{-z}} - (1-y)\log\!\left(1-\frac{1}{1+e^{-z}}\right)\]</div>
+        <div style="font-size:26px;color:#6f6757;line-height:1.5">TF uses log-sum-exp internally — far more stable for extreme z values.</div>
+      </div>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:20px;justify-content:center;min-width:0">
+      <div style="background:#1b1a17;border-radius:16px;padding:28px 32px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;color:#c08a2e;margin-bottom:14px">THE KEY CHANGE IN TENSORFLOW</div>
+        <div style="font-size:26px;color:#f3efe7;line-height:1.8">① Output activation: <strong style="color:#c0573a">'sigmoid'</strong> → <strong style="color:#84b9c8">'linear'</strong><br>② Loss: add <strong style="color:#c08a2e">from_logits=True</strong><br>③ Inference: apply sigmoid manually</div>
+      </div>
+      <div style="background:#fbf9f4;border:2px solid #e2dac8;border-radius:16px;padding:28px 32px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;color:#2a3647;margin-bottom:12px">AT INFERENCE</div>
+        <div style="font-size:26px;color:#5f5747;line-height:1.6">Model now outputs logit <span style="font-family:'Spectral',serif;font-style:italic">z</span> (not a probability). Apply <span style="font-family:'JetBrains Mono',monospace;font-size:24px;background:#e2dac8;padding:2px 8px;border-radius:4px">tf.nn.sigmoid(z)</span> at inference time.</div>
+      </div>
+      <div style="background:#fbf9f4;border:2px solid #e2dac8;border-radius:16px;padding:22px 28px;font-size:24px;color:#a99e8a;font-family:'Space Grotesk',sans-serif">Full TF implementation on slide 20</div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:14px;margin-top:18px;white-space:nowrap">
+    <span style="letter-spacing:.08em">ACTIVATION FUNCTIONS</span><span>17 / 23</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ 18 · SOFTMAX COST FUNCTION ═══════════════════════════════ -->
+<section data-label="18 · Softmax Cost" data-screen-label="18" data-speaker-notes="The cross-entropy loss for multiclass classification: pick out the probability assigned to the correct class and take the negative log. Lower loss means the model assigned high probability to the true class. The improved version computes this from z (logit) directly, substituting e^z_y / sum(e^z_k) for a_y." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:76px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+    <span style="background:#2a3647;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:10px 22px;border-radius:8px">SOFTMAX</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.16em;color:#a99e8a;font-weight:500">CROSS-ENTROPY COST</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:70px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">Softmax cross-entropy loss</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 22px;line-height:1.4">Select the predicted probability for the true class and penalize how far it is from 1.</p>
+  <div style="flex:1;display:flex;gap:26px">
+    <div style="flex:1.1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:18px;padding:28px 36px;display:flex;flex-direction:column;gap:18px">
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;color:#2a3647">STANDARD LOSS</div>
+      <div style="font-size:36px">\[\mathcal{L}(\vec{a},\, y) = -\log a_y\]</div>
+      <div style="font-size:26px;color:#6f6757;line-height:1.5">where y is the true class label and <span style="font-family:'Spectral',serif;font-style:italic">a<sub>y</sub></span> is its predicted probability.</div>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:25px;color:#5f5747;line-height:1.5">
+        <div style="font-family:'Spectral',serif;font-style:italic">L(a⃗, 1) = −log a<sub>1</sub></div>
+        <div style="color:#a99e8a;margin-left:20px">⋮</div>
+        <div style="font-family:'Spectral',serif;font-style:italic">L(a⃗, 10) = −log a<sub>10</sub></div>
+      </div>
+    </div>
+    <div style="flex:1.1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:18px;padding:28px 36px;display:flex;flex-direction:column;gap:18px">
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;color:#2a3647">IMPROVED — FROM LOGITS</div>
+      <div style="font-size:30px">\[\mathcal{L}(\vec{z},\, y) = -\log\frac{e^{z_y}}{\displaystyle\sum_{k=1}^{N} e^{z_k}}\]</div>
+      <div style="font-size:26px;color:#6f6757;line-height:1.5">Computes directly from the logits z — avoids intermediate probability computation and associated rounding errors.</div>
+      <div style="background:#e8eff7;border-radius:10px;padding:16px 20px;font-family:'JetBrains Mono',monospace;font-size:23px;color:#2a3647">SparseCategoricalCrossentropy(<br>&nbsp;&nbsp;from_logits=True)</div>
+    </div>
+    <div style="width:310px;background:#1b1a17;border-radius:18px;padding:26px 28px;display:flex;flex-direction:column;justify-content:center;gap:18px">
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;color:#c08a2e">INTUITION</div>
+      <div style="font-size:26px;color:#f3efe7;line-height:1.6">If the model is confident about the correct class, <span style="font-family:'Spectral',serif;font-style:italic">a<sub>y</sub></span> ≈ 1 → loss ≈ 0.</div>
+      <div style="font-size:26px;color:#f3efe7;line-height:1.6">If the model is wrong, <span style="font-family:'Spectral',serif;font-style:italic">a<sub>y</sub></span> ≈ 0 → loss → ∞.</div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:14px;margin-top:18px;white-space:nowrap">
+    <span style="letter-spacing:.08em">ACTIVATION FUNCTIONS</span><span>18 / 23</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ 19 · TF IMPROVED MULTICLASS ═══════════════════════════════ -->
+<section data-label="19 · TF Improved Multiclass" data-screen-label="19" data-speaker-notes="The improved multiclass implementation: output layer is 'linear' (not 'softmax'), and the loss is SparseCategoricalCrossentropy(from_logits=True). This lets TensorFlow use the log-sum-exp trick for numerical stability. At inference, you manually apply tf.nn.softmax to the logits to get probabilities." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:76px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+    <span style="background:#2a3647;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:10px 22px;border-radius:8px">SOFTMAX</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.16em;color:#a99e8a;font-weight:500">IMPROVED — MULTICLASS</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:70px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">Improved TensorFlow: multiclass</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 22px;line-height:1.4">Output layer stays linear — softmax applied at inference only.</p>
+  <div style="flex:1;display:flex;gap:28px">
+    <div style="flex:1.5;background:#1b1a17;border-radius:18px;padding:32px 42px;font-family:'JetBrains Mono',monospace;font-size:24px;line-height:1.62;color:#f3efe7;overflow:hidden">
+      <span style="color:#a99e8a;font-size:24px">model — specify architecture</span><br>
+      model = Sequential([<br>
+      &nbsp;&nbsp;Dense(25, activation=<span style="color:#c0573a">'relu'</span>),<br>
+      &nbsp;&nbsp;Dense(15, activation=<span style="color:#c0573a">'relu'</span>),<br>
+      &nbsp;&nbsp;Dense(10, activation=<span style="color:#84b9c8">'linear'</span>)<span style="color:#6f6757;font-size:24px"> ← not softmax</span><br>
+      ])<br><br>
+      <span style="color:#a99e8a;font-size:24px">loss — numerically stable</span><br>
+      model.compile(<br>
+      &nbsp;&nbsp;loss=<span style="color:#84b9c8">SparseCategoricalCrossentropy</span>(<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;from_logits=<span style="color:#c08a2e">True</span>)<br>
+      )<br>
+      model.fit(X, Y, epochs=100)<br><br>
+      <span style="color:#a99e8a;font-size:24px">predict — apply softmax manually</span><br>
+      logits = model(X) <span style="color:#6f6757;font-size:23px">← z₁…z₁₀, not a₁…a₁₀</span><br>
+      f_x = tf.nn.softmax(logits)
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:20px;justify-content:center">
+      <div style="background:#fbf9f4;border:2px solid #e2dac8;border-radius:16px;padding:26px 30px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;color:#2a3647;margin-bottom:8px">KEY CHANGES</div>
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:25px;color:#5f5747;line-height:1.5">
+          <div>• Output: <code style="background:#e2dac8;padding:2px 6px;border-radius:4px;font-family:'JetBrains Mono';font-size:22px">'softmax'</code> → <strong style="color:#2a3647"><code style="background:#e2dac8;padding:2px 6px;border-radius:4px;font-family:'JetBrains Mono';font-size:22px">'linear'</code></strong></div>
+          <div>• Loss: add <strong style="color:#2a3647"><code style="background:#e2dac8;padding:2px 6px;border-radius:4px;font-family:'JetBrains Mono';font-size:22px">from_logits=True</code></strong></div>
+          <div>• Inference: <code style="background:#e2dac8;padding:2px 6px;border-radius:4px;font-family:'JetBrains Mono';font-size:22px">tf.nn.softmax(logits)</code></div>
+        </div>
+      </div>
+      <div style="background:#fbf9f4;border:2px solid #e2dac8;border-radius:16px;padding:26px 30px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;color:#c0573a;margin-bottom:8px">WHY BETTER</div>
+        <div style="font-size:25px;color:#5f5747;line-height:1.5">TF can rearrange the math to avoid computing e<sup>z</sup> explicitly — using log-sum-exp for numerical stability.</div>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:14px;margin-top:18px;white-space:nowrap">
+    <span style="letter-spacing:.08em">ACTIVATION FUNCTIONS</span><span>19 / 23</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ 20 · TF IMPROVED BINARY ═══════════════════════════════ -->
+<section data-label="20 · TF Improved Binary" data-screen-label="20" data-speaker-notes="The same pattern applies to binary classification. Change the output from sigmoid to linear, compile with BinaryCrossentropy(from_logits=True), and manually apply tf.nn.sigmoid at inference time. The model(X) call returns a logit z, not a probability a." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:76px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+    <span style="background:#2a3647;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:10px 22px;border-radius:8px">SOFTMAX</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.16em;color:#a99e8a;font-weight:500">IMPROVED — BINARY</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:70px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">Improved TensorFlow: binary</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 22px;line-height:1.4">Same principle for logistic regression — output linear, loss from logit.</p>
+  <div style="flex:1;display:flex;gap:28px">
+    <div style="flex:1.5;background:#1b1a17;border-radius:18px;padding:32px 42px;font-family:'JetBrains Mono',monospace;font-size:24px;line-height:1.62;color:#f3efe7;overflow:hidden">
+      <span style="color:#a99e8a;font-size:24px">model</span><br>
+      model = Sequential([<br>
+      &nbsp;&nbsp;Dense(25, activation=<span style="color:#c0573a">'relu'</span>),<br>
+      &nbsp;&nbsp;Dense(15, activation=<span style="color:#c0573a">'relu'</span>),<br>
+      &nbsp;&nbsp;Dense(1,&nbsp; activation=<span style="color:#84b9c8">'linear'</span>)<span style="color:#6f6757;font-size:24px"> ← not sigmoid</span><br>
+      ])<br><br>
+      <span style="color:#a99e8a;font-size:24px">loss</span><br>
+      model.compile(<br>
+      &nbsp;&nbsp;loss=<span style="color:#84b9c8">BinaryCrossentropy</span>(<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;from_logits=<span style="color:#c08a2e">True</span>)<br>
+      )<br>
+      model.fit(X, Y, epochs=100)<br><br>
+      <span style="color:#a99e8a;font-size:24px">predict — apply sigmoid manually</span><br>
+      logit = model(X)&nbsp; <span style="color:#6f6757;font-size:23px">← z (not a)</span><br>
+      f_x = tf.nn.sigmoid(logit)
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:20px;justify-content:center">
+      <div style="background:#fbf9f4;border:2px solid #e2dac8;border-radius:16px;padding:26px 30px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;color:#c0573a;margin-bottom:10px">SUMMARY PATTERN</div>
+        <div style="display:flex;flex-direction:column;gap:12px;font-size:25px;color:#5f5747;line-height:1.5">
+          <div><strong>Binary:</strong><br>linear output + BinaryCrossentropy(from_logits=True)<br>→ apply sigmoid at inference</div>
+          <div><strong>Multiclass:</strong><br>linear output + SparseCategoricalCrossentropy(from_logits=True)<br>→ apply softmax at inference</div>
+        </div>
+      </div>
+      <div style="background:#1b1a17;border-radius:16px;padding:26px 30px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;color:#c08a2e;margin-bottom:8px">RECOMMENDATION</div>
+        <div style="font-size:26px;color:#f3efe7;line-height:1.6">Always use <code style="background:#2a3647;padding:2px 8px;border-radius:5px;font-family:'JetBrains Mono';font-size:22px">from_logits=True</code> for better numerical accuracy — especially when probabilities become very small or large.</div>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:14px;margin-top:18px;white-space:nowrap">
+    <span style="letter-spacing:.08em">ACTIVATION FUNCTIONS</span><span>20 / 23</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ 21 · MULTILABEL INTRO ═══════════════════════════════ -->
+<section data-label="21 · Multilabel Classification" data-screen-label="21" data-speaker-notes="Multilabel differs from multiclass: multiple labels can be simultaneously true. In the street scene example, one image can contain a car AND a bus AND a pedestrian — y = [1,1,1]. In multiclass, exactly one class is true. Here we ask N independent yes/no questions about each image." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:76px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+    <span style="background:#c0573a;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:10px 22px;border-radius:8px">MULTILABEL</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.16em;color:#a99e8a;font-weight:500">CLASSIFICATION</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:70px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">Multilabel classification</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 22px;line-height:1.4">Multiple labels can be simultaneously true — unlike multiclass where exactly one class applies.</p>
+  <div style="flex:1;display:flex;gap:28px">
+    <div style="flex:1.6;background:#fbf9f4;border:2px solid #e2dac8;border-radius:18px;padding:20px 24px;display:flex;align-items:center;justify-content:center">
+      <img src="media/activation-functions/image-05.png" style="max-width:100%;max-height:600px;object-fit:contain;border-radius:8px">
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:18px;justify-content:center">
+      <div style="background:#fbf9f4;border:2px solid #e2dac8;border-radius:16px;padding:26px 30px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;color:#c0573a;margin-bottom:10px">N INDEPENDENT QUESTIONS</div>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:26px;color:#5f5747;line-height:1.5">
+          <span>Is there a <strong>car</strong>? 0 or 1</span>
+          <span>Is there a <strong>bus</strong>? 0 or 1</span>
+          <span>Is there a <strong>pedestrian</strong>? 0 or 1</span>
+        </div>
+      </div>
+      <div style="background:#1b1a17;border-radius:16px;padding:26px 30px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;color:#c08a2e;margin-bottom:10px">MULTICLASS vs MULTILABEL</div>
+        <div style="font-size:25px;color:#f3efe7;line-height:1.6"><strong style="color:#c08a2e">Multiclass:</strong> exactly 1 of N true<br><strong style="color:#84b9c8">Multilabel:</strong> any subset can be true<br><br>y = [1, 0, 1] means car + pedestrian, no bus</div>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:14px;margin-top:18px;white-space:nowrap">
+    <span style="letter-spacing:.08em">ACTIVATION FUNCTIONS</span><span>21 / 23</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ 22 · MULTILABEL ARCHITECTURE ═══════════════════════════════ -->
+<section data-label="22 · Multilabel Architecture" data-screen-label="22" data-speaker-notes="Two approaches: train N separate binary classifiers, or train one network with N sigmoid output neurons. The single-network approach is preferred — shared hidden layers learn common representations. Each output neuron independently predicts its label with a sigmoid — so outputs do NOT need to sum to one. This is the key difference from softmax." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:76px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+    <span style="background:#c0573a;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:10px 22px;border-radius:8px">MULTILABEL</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:24px;letter-spacing:.16em;color:#a99e8a;font-weight:500">ARCHITECTURE</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:70px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">Multilabel network: sigmoid per output</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 22px;line-height:1.4">One shared network with N independent sigmoid output neurons — not softmax.</p>
+  <div style="flex:1;display:flex;gap:28px;align-items:stretch">
+    <div style="flex:1.3;background:#fbf9f4;border:2px solid #e2dac8;border-radius:18px;padding:28px 36px;display:flex;flex-direction:column;justify-content:center;gap:18px">
+      <svg sc-camel-view-box="0 0 420 340" style="width:100%;max-height:480px;min-height:180px">
+        <!-- input x -->
+        <text x="6" y="175" font-size="22" fill="#c08a2e" font-family="Spectral,serif" font-style="italic" font-weight="700">x⃗</text>
+        <line x1="30" y1="175" x2="55" y2="175" stroke="#c08a2e" stroke-width="2.5"></line>
+        <!-- hidden layers -->
+        <rect x="58" y="30" width="36" height="290" rx="18" fill="none" stroke="#2a3647" stroke-width="2.5"></rect>
+        <text x="62" y="185" font-size="13" fill="#a99e8a" font-family="Archivo,sans-serif">⋮</text>
+        <line x1="94" y1="175" x2="120" y2="175" stroke="#a99e8a" stroke-width="1.5"></line>
+        <rect x="122" y="60" width="36" height="230" rx="18" fill="none" stroke="#2a3647" stroke-width="2.5"></rect>
+        <text x="126" y="185" font-size="13" fill="#a99e8a" font-family="Archivo,sans-serif">⋮</text>
+        <!-- output nodes (3 sigma neurons) -->
+        <line x1="158" y1="80" x2="185" y2="80" stroke="#a99e8a" stroke-width="1.2"></line>
+        <line x1="158" y1="175" x2="185" y2="175" stroke="#a99e8a" stroke-width="1.2"></line>
+        <line x1="158" y1="270" x2="185" y2="270" stroke="#a99e8a" stroke-width="1.2"></line>
+        <circle cx="205" cy="80" r="22" fill="none" stroke="#c0573a" stroke-width="3"></circle>
+        <text x="197" y="86" font-size="16" fill="#c0573a" font-family="Spectral,serif" font-style="italic">σ</text>
+        <circle cx="205" cy="175" r="22" fill="none" stroke="#c0573a" stroke-width="3"></circle>
+        <text x="197" y="181" font-size="16" fill="#c0573a" font-family="Spectral,serif" font-style="italic">σ</text>
+        <circle cx="205" cy="270" r="22" fill="none" stroke="#c0573a" stroke-width="3"></circle>
+        <text x="197" y="276" font-size="16" fill="#c0573a" font-family="Spectral,serif" font-style="italic">σ</text>
+        <!-- output arrows + labels -->
+        <line x1="227" y1="80" x2="255" y2="80" stroke="#c0573a" stroke-width="2"></line>
+        <text x="260" y="76" font-size="16" fill="#c0573a" font-family="Archivo,sans-serif" font-weight="600">a₁</text>
+        <text x="286" y="76" font-size="14" fill="#6f6757" font-family="Archivo,sans-serif">car?</text>
+        <line x1="227" y1="175" x2="255" y2="175" stroke="#c0573a" stroke-width="2"></line>
+        <text x="260" y="171" font-size="16" fill="#c0573a" font-family="Archivo,sans-serif" font-weight="600">a₂</text>
+        <text x="286" y="171" font-size="14" fill="#6f6757" font-family="Archivo,sans-serif">bus?</text>
+        <line x1="227" y1="270" x2="255" y2="270" stroke="#c0573a" stroke-width="2"></line>
+        <text x="260" y="266" font-size="16" fill="#c0573a" font-family="Archivo,sans-serif" font-weight="600">a₃</text>
+        <text x="286" y="266" font-size="14" fill="#6f6757" font-family="Archivo,sans-serif">pedestrian?</text>
+        <!-- vector label -->
+        <text x="58" y="338" font-size="16" fill="#2a3647" font-family="Archivo,sans-serif" font-style="italic">ReLU hidden</text>
+        <text x="175" y="338" font-size="16" fill="#c0573a" font-family="Archivo,sans-serif" font-style="italic">sigmoid outputs</text>
+      </svg>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:20px;justify-content:center">
+      <div style="background:#fbf9f4;border:2px solid #e2dac8;border-radius:16px;padding:26px 30px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;color:#c0573a;margin-bottom:10px">SIGMOID, NOT SOFTMAX</div>
+        <div style="font-size:26px;color:#5f5747;line-height:1.55">Each output is a <strong>sigmoid</strong> — independent probability in (0,1). Outputs do <strong>not</strong> sum to 1.</div>
+      </div>
+      <div style="background:#fbf9f4;border:2px solid #e2dac8;border-radius:16px;padding:26px 30px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;color:#2a3647;margin-bottom:10px">KERAS CODE</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:24px;color:#1b1a17;line-height:1.7;background:#f3efe7;border-radius:8px;padding:12px 16px">Dense(3, activation=<span style="color:#c0573a">'sigmoid'</span>)<br><span style="color:#a99e8a;font-size:21px"># 3 independent outputs</span></div>
+      </div>
+      <div style="background:#1b1a17;border-radius:16px;padding:26px 30px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;color:#c08a2e;margin-bottom:8px">SHARED REPRESENTATION</div>
+        <div style="font-size:25px;color:#f3efe7;line-height:1.6">One network with 3 sigmoid outputs is better than 3 separate binary classifiers — hidden layers share learned features.</div>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:24px;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:14px;margin-top:18px;white-space:nowrap">
+    <span style="letter-spacing:.08em">ACTIVATION FUNCTIONS</span><span>22 / 23</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ 23 · Q&A ═══════════════════════════════ -->
+<section data-label="23 · Q&amp;A" data-screen-label="23" data-speaker-notes="End of the lecture. Key takeaways: (1) Use ReLU for hidden layers; (2) match output activation to the task; (3) GELU is the modern default in transformers; (4) use from_logits=True for numerical stability; (5) multilabel uses sigmoid per output, not softmax." style="width:100%;height:100%;background:#1b1a17;color:#f3efe7;font-family:'Archivo',sans-serif;padding:76px 104px;display:flex;flex-direction:column;justify-content:center;position:relative">
+  <div style="font-family:'Space Grotesk',sans-serif;font-size:22px;letter-spacing:.2em;color:#4a4438;margin-bottom:36px">ACTIVATION FUNCTIONS</div>
+  <h1 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:126px;line-height:.93;letter-spacing:-.03em;margin:0 0 48px">Q&amp;A</h1>
+  <p style="font-size:34px;color:#6f6757;max-width:900px;line-height:1.55">Linear · Sigmoid · ReLU · GELU · Softmax</p>
+  <div style="position:absolute;bottom:76px;left:104px;right:104px;display:flex;justify-content:space-between;align-items:flex-end">
+    <div style="font-size:24px;color:#3a3028;line-height:1.6">
+      <span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;color:#4a4438;letter-spacing:.06em">CREDITS</span><br>
+      <span style="font-family:'Archivo',sans-serif;font-size:24px;color:#5a5047">Calculus for Machine Learning Course — DeepLearning.AI</span>
+    </div>
+    <div style="width:120px;height:6px;background:#c0573a;border-radius:3px"></div>
+  </div>
+</section>
+
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script="">
+class Component extends DCLogic {
+  componentDidMount() {
+    const typeset = () => {
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        window.MathJax.typesetPromise().catch(() => {});
+      } else if (window.MathJax && window.MathJax.typeset) {
+        try { window.MathJax.typeset(); } catch(e) {}
+      }
+    };
+    typeset();
+    [400, 900, 1800].forEach(d => setTimeout(typeset, d));
+  }
+}
+</script>
+
+
+</body></html>

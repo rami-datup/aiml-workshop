@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&amp;display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  .vec { position: relative; display: inline-block; }
+  .vec::after { content:""; position:absolute; left:-2%; right:-10%; top:-0.36em; height:0.5em;
+    background:no-repeat center/contain url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' sc-camel-view-box='0 0 100 24'><line x1='2' y1='12' x2='88' y2='12' stroke='%23211c15' stroke-width='5'/><path d='M84 4 L98 12 L84 20' fill='none' stroke='%23211c15' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/></svg>"); }
+  .vecnavy::after { background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' sc-camel-view-box='0 0 100 24'><line x1='2' y1='12' x2='88' y2='12' stroke='%232a3647' stroke-width='5'/><path d='M84 4 L98 12 L84 20' fill='none' stroke='%232a3647' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/></svg>"); }
+  .vecamber::after { background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' sc-camel-view-box='0 0 100 24'><line x1='2' y1='12' x2='88' y2='12' stroke='%23c08a2e' stroke-width='5'/><path d='M84 4 L98 12 L84 20' fill='none' stroke='%23c08a2e' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/></svg>"); }
+</style>
+</helmet>
+<x-import component-from-global-scope="deck-stage" from="./deck-stage.js" width="1920" height="1080" hint-size="100%,100%" data-uneditable="">
+
+<!-- ============================== 1 · TITLE ============================== -->
+<section data-label="Title" data-speaker-notes="Welcome. This is Week 1 of the Machine Learning course: Neural Network Implementation. By the end you'll understand the architecture of a neural network, how forward propagation produces a prediction, and how to build one in just a few lines of TensorFlow — then how to do the same thing from scratch in NumPy." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:120px 130px;display:flex;flex-direction:column;justify-content:center;position:relative">
+  <div style="display:flex;gap:16px;margin-bottom:60px">
+    <span style="background:#c0573a;color:#fbf7ef;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:14px 28px;border-radius:8px;white-space:nowrap">WEEK 1</span>
+    <span style="border:2px solid #cdc3af;color:#6f6757;font-family:'Space Grotesk',sans-serif;font-weight:500;font-size:24px;letter-spacing:.12em;padding:12px 28px;border-radius:8px;white-space:nowrap">MACHINE LEARNING</span>
+  </div>
+  <h1 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:130px;line-height:.96;letter-spacing:-.035em;margin:0 0 40px">Neural Network<br>Implementation</h1>
+  <p style="font-size:36px;line-height:1.45;color:#5f5747;max-width:1180px;margin:0">From a single neuron to a working network in TensorFlow — architecture, forward propagation, and the code that runs it.</p>
+  <div style="position:absolute;bottom:120px;left:130px;right:130px;display:flex;justify-content:space-between;align-items:flex-end">
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:26px;color:#3d362a;font-weight:600;line-height:1.4">Universidad Sergio Arboleda<br><span style="color:#8a8070;font-weight:400;font-family:'Archivo',sans-serif">Maestría en Analítica y Gerencia de Datos</span></div>
+    <div style="width:130px;height:8px;background:#c0573a;border-radius:4px"></div>
+  </div>
+</section>
+
+<!-- ============================== 2 · ARCHITECTURE ============================== -->
+<section data-label="Architecture" data-speaker-notes="A neural network is organized into layers of neurons. Input features x feed the first hidden layer; each layer's output (the activation vector a) becomes the next layer's input; the final output layer produces the prediction. On the left, two hidden layers; on the right, three. A network of fully-connected layers like this is historically called a multilayer perceptron." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:80px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;letter-spacing:.04em;padding:10px 22px;border-radius:8px;white-space:nowrap">FOUNDATIONS</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:22px;letter-spacing:.2em;color:#a99e8a;font-weight:500;white-space:nowrap">ARCHITECTURE</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:76px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">A network is layers of neurons</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 36px;max-width:1500px">Each layer transforms a vector of activations into the next. Build depth by stacking more hidden layers.</p>
+
+  <div style="flex:1;display:flex;gap:34px;align-items:stretch">
+    <!-- 2 hidden layers -->
+    <div style="flex:1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:20px;padding:38px 40px;display:flex;flex-direction:column">
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:30px;margin-bottom:6px">Two hidden layers</div>
+      <div style="font-size:24px;color:#a99e8a;margin-bottom:30px;font-family:'Space Grotesk',sans-serif;letter-spacing:.04em">"multilayer perceptron"</div>
+      <div style="flex:1;display:flex;align-items:center;justify-content:center;gap:24px">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px"><span class="vec vecamber" style="font-size:34px;color:#c08a2e;font-weight:700;font-family:'Space Grotesk'">x</span><span style="font-size:42px;color:#c08a2e;line-height:.6">⟶</span><span style="font-size:20px;color:#a99e8a">input</span></div>
+        <div style="display:flex;flex-direction:column;gap:16px;padding:20px 18px;border:4px solid #2a3647;border-radius:32px;background:#fff">
+          <span style="width:58px;height:58px;border-radius:50%;border:5px solid #2a3647"></span>
+          <span style="width:58px;height:58px;border-radius:50%;border:5px solid #2a3647"></span>
+          <span style="width:58px;height:58px;border-radius:50%;border:5px solid #2a3647"></span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center"><span class="vec vecnavy" style="font-size:28px;font-weight:700;font-family:'Space Grotesk'">a</span><span style="font-size:36px;color:#a99e8a;line-height:.6">⟶</span></div>
+        <div style="display:flex;flex-direction:column;gap:16px;padding:20px 18px;border:4px solid #2a3647;border-radius:32px;background:#fff">
+          <span style="width:58px;height:58px;border-radius:50%;border:5px solid #2a3647"></span>
+          <span style="width:58px;height:58px;border-radius:50%;border:5px solid #2a3647"></span>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center"><span class="vec vecnavy" style="font-size:28px;font-weight:700;font-family:'Space Grotesk'">a</span><span style="font-size:36px;color:#a99e8a;line-height:.6">⟶</span></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="padding:18px;border:4px solid #2a3647;border-radius:26px;background:#fff"><span style="width:58px;height:58px;border-radius:50%;border:5px solid #c0573a;display:block"></span></div><span style="font-size:20px;color:#c0573a;font-weight:600;font-family:'Space Grotesk'">output</span></div>
+      </div>
+    </div>
+    <!-- 3 hidden layers -->
+    <div style="flex:1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:20px;padding:38px 40px;display:flex;flex-direction:column">
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:30px;margin-bottom:6px">Three hidden layers</div>
+      <div style="font-size:24px;color:#a99e8a;margin-bottom:30px;font-family:'Space Grotesk',sans-serif;letter-spacing:.04em">deeper = more capacity</div>
+      <div style="flex:1;display:flex;align-items:center;justify-content:center;gap:18px">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px"><span class="vec vecamber" style="font-size:32px;color:#c08a2e;font-weight:700;font-family:'Space Grotesk'">x</span><span style="font-size:38px;color:#c08a2e;line-height:.6">⟶</span></div>
+        <div style="display:flex;flex-direction:column;gap:12px;padding:18px 15px;border:4px solid #2a3647;border-radius:30px;background:#fff">
+          <span style="width:48px;height:48px;border-radius:50%;border:4px solid #2a3647"></span><span style="width:48px;height:48px;border-radius:50%;border:4px solid #2a3647"></span><span style="width:48px;height:48px;border-radius:50%;border:4px solid #2a3647"></span><span style="width:48px;height:48px;border-radius:50%;border:4px solid #2a3647"></span>
+        </div>
+        <span style="font-size:32px;color:#a99e8a">⟶</span>
+        <div style="display:flex;flex-direction:column;gap:12px;padding:18px 15px;border:4px solid #2a3647;border-radius:30px;background:#fff">
+          <span style="width:48px;height:48px;border-radius:50%;border:4px solid #2a3647"></span><span style="width:48px;height:48px;border-radius:50%;border:4px solid #2a3647"></span><span style="width:48px;height:48px;border-radius:50%;border:4px solid #2a3647"></span><span style="width:48px;height:48px;border-radius:50%;border:4px solid #2a3647"></span><span style="width:48px;height:48px;border-radius:50%;border:4px solid #2a3647"></span>
+        </div>
+        <span style="font-size:32px;color:#a99e8a">⟶</span>
+        <div style="display:flex;flex-direction:column;gap:12px;padding:18px 15px;border:4px solid #2a3647;border-radius:30px;background:#fff">
+          <span style="width:48px;height:48px;border-radius:50%;border:4px solid #2a3647"></span><span style="width:48px;height:48px;border-radius:50%;border:4px solid #2a3647"></span><span style="width:48px;height:48px;border-radius:50%;border:4px solid #2a3647"></span>
+        </div>
+        <span style="font-size:32px;color:#a99e8a">⟶</span>
+        <div style="padding:16px;border:4px solid #2a3647;border-radius:24px;background:#fff"><span style="width:48px;height:48px;border-radius:50%;border:4px solid #c0573a;display:block"></span></div>
+        <span style="font-size:38px;color:#c0573a">⟶</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:20px;white-space:nowrap;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:18px;margin-top:28px">
+    <span style="letter-spacing:.08em">NEURAL NETWORK IMPLEMENTATION</span><span>02 / 26</span>
+  </div>
+</section>
+
+<!-- ============================== 3 · IMAGE TO NUMBERS ============================== -->
+<section data-label="Image→Numbers" data-speaker-notes="Where do the input features come from? Take face recognition. A 1000-by-1000 grayscale image is just a grid of pixel-intensity values. Unrolling that grid row by row gives a single feature vector x with one million numbers. That vector is the input to the network." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:80px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;letter-spacing:.04em;padding:10px 22px;border-radius:8px;white-space:nowrap">WHY DEEP NETWORKS</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:22px;letter-spacing:.2em;color:#a99e8a;font-weight:500;white-space:nowrap">FACE RECOGNITION</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:76px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">An image is just a grid of numbers</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 30px;max-width:1500px">Unroll the pixel grid into one long feature vector — that is the network's input.</p>
+
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;gap:48px">
+    <!-- photo placeholder -->
+    <div style="display:flex;flex-direction:column;align-items:center;gap:14px">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:22px;color:#a99e8a">1000 px</div>
+      <div style="width: 300px; height: 300px; border: 3px solid #2a3647; border-radius: 10px; background: url(&quot;media/nn-implementation/image-01.webp&quot;) center / cover no-repeat; display: flex; align-items: center; justify-content: center; text-align: center">
+        
+      </div>
+    </div>
+    <span style="font-size:56px;color:#c08a2e">⟶</span>
+    <!-- pixel matrix -->
+    <div style="display:flex;flex-direction:column;align-items:center;gap:12px">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:22px;color:#a99e8a">1000 columns</div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);border:3px solid #2a3647;border-radius:6px;overflow:hidden;font-family:'JetBrains Mono',monospace;font-size:26px">
+        <span style="padding:16px 18px;border-right:1.5px solid #cdbfa6;border-bottom:1.5px solid #cdbfa6;background:#fff">197</span><span style="padding:16px 18px;border-right:1.5px solid #cdbfa6;border-bottom:1.5px solid #cdbfa6;background:#fff">185</span><span style="padding:16px 18px;border-right:1.5px solid #cdbfa6;border-bottom:1.5px solid #cdbfa6;background:#fff">203</span><span style="padding:16px 18px;border-right:1.5px solid #cdbfa6;border-bottom:1.5px solid #cdbfa6;background:#fff;color:#a99e8a">···</span><span style="padding:16px 18px;border-bottom:1.5px solid #cdbfa6;background:#fff;color:#a99e8a">···</span>
+        <span style="padding:16px 18px;border-right:1.5px solid #cdbfa6;border-bottom:1.5px solid #cdbfa6;background:#fff;color:#a99e8a">···</span><span style="padding:16px 18px;border-right:1.5px solid #cdbfa6;border-bottom:1.5px solid #cdbfa6;background:#fff">57</span><span style="padding:16px 18px;border-right:1.5px solid #cdbfa6;border-bottom:1.5px solid #cdbfa6;background:#fff">64</span><span style="padding:16px 18px;border-right:1.5px solid #cdbfa6;border-bottom:1.5px solid #cdbfa6;background:#fff">92</span><span style="padding:16px 18px;border-bottom:1.5px solid #cdbfa6;background:#fff;color:#a99e8a">···</span>
+        <span style="padding:16px 18px;border-right:1.5px solid #cdbfa6;border-bottom:1.5px solid #cdbfa6;background:#fff;color:#a99e8a">⋮</span><span style="padding:16px 18px;border-right:1.5px solid #cdbfa6;border-bottom:1.5px solid #cdbfa6;background:#fff"></span><span style="padding:16px 18px;border-right:1.5px solid #cdbfa6;border-bottom:1.5px solid #cdbfa6;background:#fff"></span><span style="padding:16px 18px;border-right:1.5px solid #cdbfa6;border-bottom:1.5px solid #cdbfa6;background:#fff"></span><span style="padding:16px 18px;border-bottom:1.5px solid #cdbfa6;background:#fff"></span>
+        <span style="padding:16px 18px;border-right:1.5px solid #cdbfa6;background:#fff"></span><span style="padding:16px 18px;border-right:1.5px solid #cdbfa6;background:#fff"></span><span style="padding:16px 18px;border-right:1.5px solid #cdbfa6;background:#fff;color:#a99e8a">···</span><span style="padding:16px 18px;border-right:1.5px solid #cdbfa6;background:#fff">187</span><span style="padding:16px 18px;background:#fff">214</span>
+      </div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:22px;color:#a99e8a">1000 rows</div>
+    </div>
+    <span style="font-size:56px;color:#c08a2e">⟶</span>
+    <!-- vector -->
+    <div style="display:flex;align-items:center;gap:14px">
+      <span class="vec vecamber" style="font-family:'Space Grotesk';font-weight:700;font-size:40px;color:#c08a2e">x</span>
+      <span style="font-size:40px">=</span>
+      <div style="border:3px solid #2a3647;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:24px;background:#fff;line-height:1.7;padding:14px 22px;text-align:center">197<br>185<br>203<br><span style="color:#a99e8a">⋮</span><br>57<br>92<br><span style="color:#a99e8a">⋮</span><br>214</div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;gap:4px;color:#c0573a;font-weight:600"><span style="font-size:54px;line-height:.6">}</span><span style="font-family:'Space Grotesk';font-size:26px;white-space:nowrap">1 million</span></div>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:20px;white-space:nowrap;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:18px;margin-top:20px">
+    <span style="letter-spacing:.08em">NEURAL NETWORK IMPLEMENTATION</span><span>03 / 26</span>
+  </div>
+</section>
+
+<!-- ============================== 4 · FEATURES (FACES) ============================== -->
+<section data-label="Hierarchy·Faces" data-speaker-notes="A remarkable property of deep networks: they learn a hierarchy of features on their own. Early layers respond to simple edges; middle layers combine edges into facial parts like eyes and noses; later layers respond to whole face shapes. The final neuron outputs the probability that this is a particular person. Nobody hand-codes these features — training discovers them." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:80px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;letter-spacing:.04em;padding:10px 22px;border-radius:8px;white-space:nowrap">WHY DEEP NETWORKS</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:22px;letter-spacing:.2em;color:#a99e8a;font-weight:500;white-space:nowrap">HIERARCHICAL FEATURES</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:72px;line-height:1.0;letter-spacing:-.03em;margin:0 0 6px">Deeper layers detect richer features</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 30px;max-width:1560px">The network learns its own feature hierarchy — edges, then parts, then whole faces.</p>
+
+  <div style="flex:1;display:flex;flex-direction:column;gap:30px;justify-content:center">
+    <!-- diagram row -->
+    <div style="display:flex;align-items:center;justify-content:center;gap:26px">
+      <div style="width: 150px; height: 150px; border: 3px solid #2a3647; border-radius: 10px; background: url(&quot;media/nn-implementation/image-01.webp&quot;) center / cover no-repeat; display: flex; align-items: center; justify-content: center"></div>
+      <span class="vec vecamber" style="font-size:30px;color:#c08a2e;font-weight:700;font-family:'Space Grotesk'">x</span>
+      <span style="font-size:42px;color:#c08a2e">⟶</span>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 13px;border:4px solid #2a3647;border-radius:28px;background:#fff"><span style="width:42px;height:42px;border-radius:50%;border:4px solid #2a3647"></span><span style="width:42px;height:42px;border-radius:50%;border:4px solid #2a3647"></span><span style="font-size:26px;color:#2a3647;line-height:.3">⋮</span><span style="width:42px;height:42px;border-radius:50%;border:4px solid #2a3647"></span></div>
+      <span style="font-size:34px;color:#a99e8a">⟶</span>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 13px;border:4px solid #2a3647;border-radius:28px;background:#fff"><span style="width:42px;height:42px;border-radius:50%;border:4px solid #2a3647"></span><span style="width:42px;height:42px;border-radius:50%;border:4px solid #2a3647"></span><span style="font-size:26px;color:#2a3647;line-height:.3">⋮</span><span style="width:42px;height:42px;border-radius:50%;border:4px solid #2a3647"></span></div>
+      <span style="font-size:34px;color:#a99e8a">⟶</span>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 13px;border:4px solid #2a3647;border-radius:28px;background:#fff"><span style="width:42px;height:42px;border-radius:50%;border:4px solid #2a3647"></span><span style="width:42px;height:42px;border-radius:50%;border:4px solid #2a3647"></span><span style="font-size:26px;color:#2a3647;line-height:.3">⋮</span><span style="width:42px;height:42px;border-radius:50%;border:4px solid #2a3647"></span></div>
+      <span style="font-size:34px;color:#a99e8a">⟶</span>
+      <div style="padding:16px;border:4px solid #2a3647;border-radius:24px;background:#fff"><span style="width:44px;height:44px;border-radius:50%;border:5px solid #c0573a;display:block"></span></div>
+      <div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:40px;color:#c0573a">⟶</span></div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:27px;color:#c0573a;font-weight:600;max-width:230px;line-height:1.2">probability of person "XYZ"</div>
+    </div>
+    <!-- feature maps -->
+    <div style="display:flex;gap:24px;align-items:flex-end">
+      <div style="flex:1;text-align:center">
+        <div style="height: 140px; border-radius: 12px; border: 2px solid #cdc3af; background: url(&quot;media/nn-implementation/image-02.jpg&quot;) center / cover no-repeat; margin-bottom: 12px"></div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:25px">edges &amp; textures</div>
+        <div style="font-size:20px;color:#a99e8a;font-family:'Space Grotesk'">layer 1</div>
+      </div>
+      <div style="flex:1;text-align:center">
+        <div style="height: 140px; border-radius: 12px; border: 2px solid #cdc3af; background: url(&quot;media/nn-implementation/image-03.png&quot;) center / cover no-repeat; margin-bottom: 12px"></div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:25px">facial parts</div>
+        <div style="font-size:20px;color:#a99e8a;font-family:'Space Grotesk'">layer 2</div>
+      </div>
+      <div style="flex:1;text-align:center">
+        <div style="height: 140px; border-radius: 12px; border: 2px solid #cdc3af; background: url(&quot;media/nn-implementation/image-04.png&quot;) center / cover no-repeat; margin-bottom: 12px"></div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:25px">whole faces</div>
+        <div style="font-size:20px;color:#a99e8a;font-family:'Space Grotesk'">layer 3</div>
+      </div>
+      <div style="flex:1.2;align-self:center;background:#efe7d6;border-left:8px solid #c0573a;border-radius:12px;padding:24px 28px">
+        <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:26px;color:#c0573a;margin-bottom:8px">activations = features</div>
+        <div style="font-size:24px;color:#5f5747;line-height:1.4">Each layer's outputs are higher-level features the next layer builds on.</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:20px;white-space:nowrap;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:18px;margin-top:20px"><span style="letter-spacing:.08em">NEURAL NETWORK IMPLEMENTATION</span><span>04 / 26</span></div>
+</section>
+
+<!-- ============================== 5 · FEATURES (CARS) ============================== -->
+<section data-label="Hierarchy·Cars" data-speaker-notes="The exact same architecture, trained on different data, learns features for a different task. Here the network detects cars: edges, then car parts like wheels and windows, then whole car shapes. The lesson — the architecture is general; the data determines what it learns." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:80px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:18px;margin-bottom:18px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;letter-spacing:.04em;padding:10px 22px;border-radius:8px;white-space:nowrap">WHY DEEP NETWORKS</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:22px;letter-spacing:.2em;color:#a99e8a;font-weight:500;white-space:nowrap">GENERALIZATION</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:72px;line-height:1.0;letter-spacing:-.03em;margin:0 0 6px">The same architecture detects cars</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 30px;max-width:1560px">Change the training data, and the network learns an entirely different feature hierarchy.</p>
+
+  <div style="flex:1;display:flex;flex-direction:column;gap:30px;justify-content:center">
+    <div style="display:flex;align-items:center;justify-content:center;gap:26px">
+      <div style="width: 200px; height: 150px; border: 3px solid #2a3647; border-radius: 10px; background: url(&quot;media/nn-implementation/image-05.png&quot;) center / cover no-repeat; display: flex; align-items: center; justify-content: center"></div>
+      <span class="vec vecamber" style="font-size:30px;color:#c08a2e;font-weight:700;font-family:'Space Grotesk'">x</span>
+      <span style="font-size:42px;color:#c08a2e">⟶</span>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 13px;border:4px solid #2a3647;border-radius:28px;background:#fff"><span style="width:42px;height:42px;border-radius:50%;border:4px solid #2a3647"></span><span style="width:42px;height:42px;border-radius:50%;border:4px solid #2a3647"></span><span style="font-size:26px;color:#2a3647;line-height:.3">⋮</span><span style="width:42px;height:42px;border-radius:50%;border:4px solid #2a3647"></span></div>
+      <span style="font-size:34px;color:#a99e8a">⟶</span>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 13px;border:4px solid #2a3647;border-radius:28px;background:#fff"><span style="width:42px;height:42px;border-radius:50%;border:4px solid #2a3647"></span><span style="width:42px;height:42px;border-radius:50%;border:4px solid #2a3647"></span><span style="font-size:26px;color:#2a3647;line-height:.3">⋮</span><span style="width:42px;height:42px;border-radius:50%;border:4px solid #2a3647"></span></div>
+      <span style="font-size:34px;color:#a99e8a">⟶</span>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 13px;border:4px solid #2a3647;border-radius:28px;background:#fff"><span style="width:42px;height:42px;border-radius:50%;border:4px solid #2a3647"></span><span style="width:42px;height:42px;border-radius:50%;border:4px solid #2a3647"></span><span style="font-size:26px;color:#2a3647;line-height:.3">⋮</span><span style="width:42px;height:42px;border-radius:50%;border:4px solid #2a3647"></span></div>
+      <span style="font-size:34px;color:#a99e8a">⟶</span>
+      <div style="padding:16px;border:4px solid #2a3647;border-radius:24px;background:#fff"><span style="width:44px;height:44px;border-radius:50%;border:5px solid #c0573a;display:block"></span></div>
+      <span style="font-size:40px;color:#c0573a">⟶</span>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:27px;color:#c0573a;font-weight:600;max-width:210px;line-height:1.2">probability of car detected</div>
+    </div>
+    <div style="display:flex;gap:24px;align-items:flex-end">
+      <div style="flex:1;text-align:center"><div style="height: 140px; border-radius: 12px; border: 2px solid #cdc3af; background: url(&quot;media/nn-implementation/image-06.jpg&quot;) center / cover no-repeat; margin-bottom: 12px"></div><div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:25px">edges &amp; textures</div><div style="font-size:20px;color:#a99e8a;font-family:'Space Grotesk'">layer 1</div></div>
+      <div style="flex:1;text-align:center"><div style="height: 140px; border-radius: 12px; border: 2px solid #cdc3af; background: url(&quot;media/nn-implementation/image-07.png&quot;) center / cover no-repeat; margin-bottom: 12px"></div><div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:25px">car parts</div><div style="font-size:20px;color:#a99e8a;font-family:'Space Grotesk'">layer 2</div></div>
+      <div style="flex:1;text-align:center"><div style="height: 140px; border-radius: 12px; border: 2px solid #cdc3af; background: url(&quot;media/nn-implementation/image-08.png&quot;) center / cover no-repeat; margin-bottom: 12px"></div><div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:25px">whole cars</div><div style="font-size:20px;color:#a99e8a;font-family:'Space Grotesk'">layer 3</div></div>
+      <div style="flex:1.2;align-self:center;background:#efe7d6;border-left:8px solid #c0573a;border-radius:12px;padding:24px 28px"><div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:26px;color:#c0573a;margin-bottom:8px">architecture is general</div><div style="font-size:24px;color:#5f5747;line-height:1.4">The data — not the wiring — decides what each layer learns.</div></div>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:20px;white-space:nowrap;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:18px;margin-top:20px"><span style="letter-spacing:.08em">NEURAL NETWORK IMPLEMENTATION</span><span>05 / 26</span></div>
+</section>
+
+<!-- ============================== 6 · NOTATION (LAYER ZOOM) ============================== -->
+<section data-label="Notation·Layer" data-speaker-notes="Now the notation. We index layers with a bracketed superscript and units within a layer with a subscript. Zooming into layer 3 of a four-layer network: each of its three neurons takes the previous layer's activation vector a-superscript-2, computes a weighted sum with its own weights and bias, applies g, and outputs one number. Stacking those three numbers gives the layer's activation vector a-superscript-3." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:74px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:18px;margin-bottom:16px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;letter-spacing:.04em;padding:10px 22px;border-radius:8px;white-space:nowrap">NOTATION</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:22px;letter-spacing:.2em;color:#a99e8a;font-weight:500;white-space:nowrap">ACTIVATIONS</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:70px;line-height:1.0;letter-spacing:-.03em;margin:0 0 26px">Inside a layer, every neuron outputs one number</h2>
+
+  <!-- 4-layer net -->
+  <div style="display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:30px">
+    <span class="vec vecamber" style="font-size:30px;color:#c08a2e;font-weight:700;font-family:'Space Grotesk'">x</span>
+    <span style="font-size:34px;color:#c08a2e">⟶</span>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="display:flex;flex-direction:column;gap:11px;padding:15px 12px;border:4px solid #2a3647;border-radius:26px;background:#fff"><span style="width:40px;height:40px;border-radius:50%;border:4px solid #2a3647"></span><span style="width:40px;height:40px;border-radius:50%;border:4px solid #2a3647"></span><span style="width:40px;height:40px;border-radius:50%;border:4px solid #2a3647"></span><span style="width:40px;height:40px;border-radius:50%;border:4px solid #2a3647"></span></div><span style="font-size:20px;color:#a99e8a;font-family:'Space Grotesk'">layer 1</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:24px"><span style="font-family:'Spectral';font-style:italic;font-size:26px">a<sup style="font-style:normal;font-size:.6em">[1]</sup></span><span style="font-size:30px;color:#a99e8a">⟶</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="display:flex;flex-direction:column;gap:11px;padding:15px 12px;border:4px solid #2a3647;border-radius:26px;background:#fff"><span style="width:40px;height:40px;border-radius:50%;border:4px solid #2a3647"></span><span style="width:40px;height:40px;border-radius:50%;border:4px solid #2a3647"></span><span style="width:40px;height:40px;border-radius:50%;border:4px solid #2a3647"></span><span style="width:40px;height:40px;border-radius:50%;border:4px solid #2a3647"></span><span style="width:40px;height:40px;border-radius:50%;border:4px solid #2a3647"></span></div><span style="font-size:20px;color:#a99e8a;font-family:'Space Grotesk'">layer 2</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:24px"><span style="font-family:'Spectral';font-style:italic;font-size:26px">a<sup style="font-style:normal;font-size:.6em">[2]</sup></span><span style="font-size:30px;color:#a99e8a">⟶</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="display:flex;flex-direction:column;gap:11px;padding:15px 12px;border:5px solid #c0573a;border-radius:26px;background:#fbeee8;box-shadow:0 0 0 6px rgba(192,87,58,.12)"><span style="width:40px;height:40px;border-radius:50%;border:4px solid #c0573a"></span><span style="width:40px;height:40px;border-radius:50%;border:4px solid #c0573a"></span><span style="width:40px;height:40px;border-radius:50%;border:4px solid #c0573a"></span></div><span style="font-size:20px;color:#c0573a;font-weight:600;font-family:'Space Grotesk'">layer 3</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:24px"><span style="font-family:'Spectral';font-style:italic;font-size:26px">a<sup style="font-style:normal;font-size:.6em">[3]</sup></span><span style="font-size:30px;color:#a99e8a">⟶</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="padding:14px;border:4px solid #2a3647;border-radius:22px;background:#fff"><span style="width:40px;height:40px;border-radius:50%;border:4px solid #2a3647;display:block"></span></div><span style="font-size:20px;color:#a99e8a;font-family:'Space Grotesk'">layer 4</span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:24px"><span style="font-family:'Spectral';font-style:italic;font-size:26px;color:#c0573a">a<sup style="font-style:normal;font-size:.6em">[4]</sup></span><span style="font-size:30px;color:#c0573a">⟶</span></div>
+  </div>
+
+  <!-- zoom card -->
+  <div style="flex:1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:18px;padding:30px 44px;display:flex;align-items:center;gap:50px">
+    <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;color:#c0573a;writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.1em">LAYER 3, ZOOMED</div>
+    <div style="display:flex;flex-direction:column;gap:22px;font-family:'Spectral',serif;font-style:italic;font-size:33px;white-space:nowrap">
+      <div><span style="color:#1b1a17">a<sub style="font-style:normal;font-size:.5em">1</sub><sup style="font-style:normal;font-size:.5em">[3]</sup></span><span style="font-style:normal"> = g( </span><span class="vec vecnavy" style="color:#2a3647">w</span><sub style="font-size:.5em;color:#2a3647;font-style:normal">1</sub><sup style="font-size:.5em;color:#2a3647;font-style:normal">[3]</sup><span style="font-style:normal"> · </span><span class="vec">a</span><sup style="font-style:normal;font-size:.5em">[2]</sup><span style="font-style:normal"> + </span><span style="color:#c0573a">b<sub style="font-size:.5em;font-style:normal">1</sub><sup style="font-size:.5em;font-style:normal">[3]</sup></span><span style="font-style:normal"> )</span></div>
+      <div><span style="color:#1b1a17">a<sub style="font-style:normal;font-size:.5em">2</sub><sup style="font-style:normal;font-size:.5em">[3]</sup></span><span style="font-style:normal"> = g( </span><span class="vec vecnavy" style="color:#2a3647">w</span><sub style="font-size:.5em;color:#2a3647;font-style:normal">2</sub><sup style="font-size:.5em;color:#2a3647;font-style:normal">[3]</sup><span style="font-style:normal"> · </span><span class="vec">a</span><sup style="font-style:normal;font-size:.5em">[2]</sup><span style="font-style:normal"> + </span><span style="color:#c0573a">b<sub style="font-size:.5em;font-style:normal">2</sub><sup style="font-size:.5em;font-style:normal">[3]</sup></span><span style="font-style:normal"> )</span></div>
+      <div><span style="color:#1b1a17">a<sub style="font-style:normal;font-size:.5em">3</sub><sup style="font-style:normal;font-size:.5em">[3]</sup></span><span style="font-style:normal"> = g( </span><span class="vec vecnavy" style="color:#2a3647">w</span><sub style="font-size:.5em;color:#2a3647;font-style:normal">3</sub><sup style="font-size:.5em;color:#2a3647;font-style:normal">[3]</sup><span style="font-style:normal"> · </span><span class="vec">a</span><sup style="font-style:normal;font-size:.5em">[2]</sup><span style="font-style:normal"> + </span><span style="color:#c0573a">b<sub style="font-size:.5em;font-style:normal">3</sub><sup style="font-size:.5em;font-style:normal">[3]</sup></span><span style="font-style:normal"> )</span></div>
+    </div>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:16px;font-family:'Spectral',serif;font-style:italic;font-size:40px">
+      <span class="vec">a</span><sup style="font-style:normal;font-size:.5em">[3]</sup><span style="font-style:normal">=</span>
+      <div style="border:3px solid #2a3647;border-radius:8px;padding:14px 26px;background:#fff;line-height:1.5;font-size:34px">a<sub style="font-style:normal;font-size:.5em">1</sub><sup style="font-style:normal;font-size:.5em">[3]</sup><br>a<sub style="font-style:normal;font-size:.5em">2</sub><sup style="font-style:normal;font-size:.5em">[3]</sup><br>a<sub style="font-style:normal;font-size:.5em">3</sub><sup style="font-style:normal;font-size:.5em">[3]</sup></div>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:20px;white-space:nowrap;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:16px;margin-top:18px"><span style="letter-spacing:.08em">NEURAL NETWORK IMPLEMENTATION</span><span>06 / 26</span></div>
+</section>
+
+<!-- ============================== 7 · NOTATION EXERCISE ============================== -->
+<section data-label="Notation·Exercise" data-speaker-notes="Quick check. The first and third neurons of layer 3 are filled in. Can you write the activation for the SECOND neuron — its subscript and the bracketed superscripts on the weight, bias, and activation? Pause and try. The answer: subscript 2 everywhere a unit index appears, superscript 3 on this layer's weight and bias, and the input is the previous layer's a-superscript-2." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:74px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:18px;margin-bottom:16px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;letter-spacing:.04em;padding:10px 22px;border-radius:8px;white-space:nowrap">NOTATION</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:22px;letter-spacing:.2em;color:#a99e8a;font-weight:500;white-space:nowrap">YOUR TURN</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:70px;line-height:1.0;letter-spacing:-.03em;margin:0 0 6px">Can you fill in the indices?</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 34px;max-width:1560px">Write the activation for the <strong>second neuron</strong> of layer 3 — match the subscripts and superscripts.</p>
+
+  <div style="flex:1;display:flex;gap:50px;align-items:center">
+    <div style="flex:1;display:flex;flex-direction:column;gap:34px;font-family:'Spectral',serif;font-style:italic;font-size:46px">
+      <div style="opacity:.5"><span>a<sub style="font-style:normal;font-size:.5em">1</sub><sup style="font-style:normal;font-size:.5em">[3]</sup></span><span style="font-style:normal"> = g( </span><span class="vec vecnavy" style="color:#2a3647">w</span><sub style="font-size:.5em;color:#2a3647;font-style:normal">1</sub><sup style="font-size:.5em;color:#2a3647;font-style:normal">[3]</sup><span style="font-style:normal"> · </span><span class="vec">a</span><sup style="font-style:normal;font-size:.5em">[2]</sup><span style="font-style:normal"> + </span><span style="color:#c0573a">b<sub style="font-size:.5em;font-style:normal">1</sub><sup style="font-size:.5em;font-style:normal">[3]</sup></span><span style="font-style:normal"> )</span></div>
+      <div style="background:#fbeee8;border:2px dashed #c0573a;border-radius:14px;padding:22px 28px"><span>a<sub style="font-style:normal;font-size:.5em;color:#c0573a">▢</sub><sup style="font-style:normal;font-size:.5em;color:#c0573a">[▢]</sup></span><span style="font-style:normal"> = g( </span><span class="vec vecnavy" style="color:#2a3647">w</span><sub style="font-size:.5em;color:#c0573a;font-style:normal">▢</sub><sup style="font-size:.5em;color:#c0573a;font-style:normal">[▢]</sup><span style="font-style:normal"> · </span><span class="vec">a</span><sup style="font-style:normal;font-size:.5em">[▢]</sup><span style="font-style:normal"> + </span><span style="color:#c0573a">b<sub style="font-size:.5em;font-style:normal">▢</sub><sup style="font-size:.5em;font-style:normal">[▢]</sup></span><span style="font-style:normal"> )</span></div>
+      <div style="opacity:.5"><span>a<sub style="font-style:normal;font-size:.5em">3</sub><sup style="font-style:normal;font-size:.5em">[3]</sup></span><span style="font-style:normal"> = g( </span><span class="vec vecnavy" style="color:#2a3647">w</span><sub style="font-size:.5em;color:#2a3647;font-style:normal">3</sub><sup style="font-size:.5em;color:#2a3647;font-style:normal">[3]</sup><span style="font-style:normal"> · </span><span class="vec">a</span><sup style="font-style:normal;font-size:.5em">[2]</sup><span style="font-style:normal"> + </span><span style="color:#c0573a">b<sub style="font-size:.5em;font-style:normal">3</sub><sup style="font-size:.5em;font-style:normal">[3]</sup></span><span style="font-style:normal"> )</span></div>
+    </div>
+    <div style="width:420px;background:#1b1a17;color:#f3efe7;border-radius:18px;padding:38px 40px">
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:26px;color:#e0936b;letter-spacing:.06em;margin-bottom:18px">ANSWER</div>
+      <div style="font-family:'Spectral',serif;font-style:italic;font-size:42px;line-height:1.3"><span>a<sub style="font-style:normal;font-size:.5em">2</sub><sup style="font-style:normal;font-size:.5em">[3]</sup></span><span style="font-style:normal"> = g( </span><span class="vec" style="color:#84b9c8">w</span><sub style="font-size:.5em;color:#84b9c8;font-style:normal">2</sub><sup style="font-size:.5em;color:#84b9c8;font-style:normal">[3]</sup><span style="font-style:normal"> · </span><span class="vec">a</span><sup style="font-style:normal;font-size:.5em">[2]</sup><span style="font-style:normal"> + </span><span style="color:#e0936b">b<sub style="font-size:.5em;font-style:normal">2</sub><sup style="font-size:.5em;font-style:normal">[3]</sup></span><span style="font-style:normal"> )</span></div>
+      <div style="font-family:'Archivo';font-size:23px;color:#a99e8a;line-height:1.5;margin-top:24px">Unit index <strong style="color:#f3efe7">2</strong> on every subscript; layer index <strong style="color:#f3efe7">[3]</strong> on this layer's w and b; input is <strong style="color:#f3efe7">a<sup>[2]</sup></strong>.</div>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:20px;white-space:nowrap;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:16px;margin-top:18px"><span style="letter-spacing:.08em">NEURAL NETWORK IMPLEMENTATION</span><span>07 / 26</span></div>
+</section>
+
+<!-- ============================== 8 · GENERAL FORMULA ============================== -->
+<section data-label="Activation Rule" data-speaker-notes="Generalizing: the activation of unit j in layer l equals g of (the unit's weight vector dotted with the previous layer's activation, plus the unit's bias). g is the activation function — here the sigmoid. This single equation is the engine of forward propagation; everything else is bookkeeping over layers and units." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:80px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:18px;margin-bottom:16px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;letter-spacing:.04em;padding:10px 22px;border-radius:8px;white-space:nowrap">NOTATION</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:22px;letter-spacing:.2em;color:#a99e8a;font-weight:500;white-space:nowrap">GENERAL FORM</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:74px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">The activation rule, in general</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 40px;max-width:1560px">One equation describes every neuron in every layer.</p>
+
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:54px">
+    <div style="display:flex;justify-content:center">
+      <div style="background:#ece4d5;border:2px solid #d8cfbd;border-left:12px solid #c0573a;border-radius:16px;padding:50px 70px;font-family:'Spectral',serif;font-style:italic;font-size:78px;display:inline-flex;align-items:center;gap:6px">
+        <span>a<sub style="font-style:normal;font-size:.5em">j</sub><sup style="font-style:normal;font-size:.5em">[l]</sup></span>
+        <span style="font-style:normal">&nbsp;=&nbsp;g(&nbsp;</span>
+        <span class="vec vecnavy" style="color:#2a3647">w</span><sub style="font-size:.5em;color:#2a3647;font-style:normal">j</sub><sup style="font-size:.5em;color:#2a3647;font-style:normal">[l]</sup>
+        <span style="font-style:normal">&nbsp;·&nbsp;</span>
+        <span class="vec">a</span><sup style="font-style:normal;font-size:.5em">[l−1]</sup>
+        <span style="font-style:normal">&nbsp;+&nbsp;</span>
+        <span style="color:#c0573a">b<sub style="font-size:.5em;font-style:normal">j</sub><sup style="font-size:.5em;font-style:normal">[l]</sup></span>
+        <span style="font-style:normal">&nbsp;)</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:24px">
+      <div style="flex:1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:14px;padding:34px 38px"><div style="font-family:'Spectral';font-style:italic;font-weight:600;color:#c0573a;font-size:38px;margin-bottom:12px">g</div><div style="font-size:27px;color:#5f5747;line-height:1.45"><strong>activation function</strong> — e.g. the sigmoid that squashes the sum into (0, 1)</div></div>
+      <div style="flex:1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:14px;padding:34px 38px"><div style="font-family:'Spectral';font-style:italic;font-weight:600;color:#2a3647;font-size:38px;margin-bottom:12px"><span class="vec vecnavy">w</span>, b</div><div style="font-size:27px;color:#5f5747;line-height:1.45"><strong>parameters</strong> of layer l, unit j — learned during training</div></div>
+      <div style="flex:1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:14px;padding:34px 38px"><div style="font-family:'Spectral';font-style:italic;font-weight:600;color:#1b1a17;font-size:38px;margin-bottom:12px"><span class="vec">a</span><sup style="font-size:.6em">[l−1]</sup></div><div style="font-size:27px;color:#5f5747;line-height:1.45"><strong>previous layer's output</strong> — the input to this neuron</div></div>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:20px;white-space:nowrap;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:18px;margin-top:20px"><span style="letter-spacing:.08em">NEURAL NETWORK IMPLEMENTATION</span><span>08 / 26</span></div>
+</section>
+
+<!-- ============================== 9 · DIGITS · LAYER 1 ============================== -->
+<section data-label="Digits·Layer 1" data-speaker-notes="A concrete worked example: classify whether an 8-by-8 grayscale image is a handwritten '1'. The 64 pixel values become the input vector x. The network has 25 units in layer 1, 15 in layer 2, and one output unit. Layer 1 produces a 25-dimensional activation vector — each entry is one neuron applying g to its weighted sum of the 64 inputs." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:74px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:18px;margin-bottom:16px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;letter-spacing:.04em;padding:10px 22px;border-radius:8px;white-space:nowrap">WORKED EXAMPLE</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:22px;letter-spacing:.2em;color:#a99e8a;font-weight:500;white-space:nowrap">HANDWRITTEN DIGITS · LAYER 1</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:68px;line-height:1.0;letter-spacing:-.03em;margin:0 0 28px">Recognizing a handwritten "1"</h2>
+
+  <div style="flex:1;display:flex;gap:54px;align-items:center">
+    <!-- left: net + formula -->
+    <div style="flex:1.6;display:flex;flex-direction:column;gap:40px">
+      <!-- net -->
+      <div style="display:flex;align-items:center;justify-content:center;gap:18px">
+        <span class="vec vecamber" style="font-size:30px;color:#c08a2e;font-weight:700;font-family:'Space Grotesk'">x</span>
+        <span style="font-size:34px;color:#c08a2e">⟶</span>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:7px"><div style="display:flex;flex-direction:column;gap:10px;padding:16px 12px;border:5px solid #c0573a;border-radius:26px;background:#fbeee8;box-shadow:0 0 0 6px rgba(192,87,58,.12)"><span style="width:38px;height:38px;border-radius:50%;border:4px solid #c0573a"></span><span style="width:38px;height:38px;border-radius:50%;border:4px solid #c0573a"></span><span style="font-size:24px;color:#c0573a;line-height:.3">⋮</span><span style="width:38px;height:38px;border-radius:50%;border:4px solid #c0573a"></span></div><span style="font-size:21px;color:#c0573a;font-weight:600;font-family:'Space Grotesk'">25 units</span><span style="font-size:18px;color:#a99e8a;font-family:'Space Grotesk'">layer 1</span></div>
+        <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:34px"><span style="font-family:'Spectral';font-style:italic;font-size:26px">a<sup style="font-style:normal;font-size:.6em">[1]</sup></span><span style="font-size:30px;color:#a99e8a">⟶</span></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:7px"><div style="display:flex;flex-direction:column;gap:10px;padding:16px 12px;border:4px solid #2a3647;border-radius:26px;background:#fff"><span style="width:38px;height:38px;border-radius:50%;border:4px solid #2a3647"></span><span style="width:38px;height:38px;border-radius:50%;border:4px solid #2a3647"></span><span style="font-size:24px;color:#2a3647;line-height:.3">⋮</span><span style="width:38px;height:38px;border-radius:50%;border:4px solid #2a3647"></span></div><span style="font-size:21px;color:#1b1a17;font-weight:600;font-family:'Space Grotesk'">15 units</span><span style="font-size:18px;color:#a99e8a;font-family:'Space Grotesk'">layer 2</span></div>
+        <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:34px"><span style="font-family:'Spectral';font-style:italic;font-size:26px">a<sup style="font-style:normal;font-size:.6em">[2]</sup></span><span style="font-size:30px;color:#a99e8a">⟶</span></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:7px"><div style="padding:14px;border:4px solid #2a3647;border-radius:22px;background:#fff"><span style="width:38px;height:38px;border-radius:50%;border:4px solid #c0573a;display:block"></span></div><span style="font-size:21px;color:#1b1a17;font-weight:600;font-family:'Space Grotesk'">1 unit</span><span style="font-size:18px;color:#a99e8a;font-family:'Space Grotesk'">layer 3</span></div>
+        <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:34px"><span style="font-family:'Spectral';font-style:italic;font-size:26px;color:#c0573a">a<sup style="font-style:normal;font-size:.6em">[3]</sup></span><span style="font-size:30px;color:#c0573a">⟶</span></div>
+      </div>
+      <!-- a1 formula -->
+      <div style="display:flex;align-items:center;gap:18px;justify-content:center;font-family:'Spectral',serif;font-style:italic;font-size:34px;white-space:nowrap">
+        <span class="vec" style="color:#c0573a">a</span><sup style="font-style:normal;font-size:.5em;color:#c0573a">[1]</sup>
+        <span style="font-style:normal">=</span>
+        <div style="border-left:4px solid #2a3647;border-right:4px solid #2a3647;border-radius:6px;padding:22px 30px;display:flex;flex-direction:column;gap:10px;align-items:flex-start">
+          <span>g( <span class="vec vecnavy" style="color:#2a3647">w</span><sub style="font-style:normal;font-size:.5em;color:#2a3647">1</sub><sup style="font-style:normal;font-size:.5em;color:#2a3647">[1]</sup> · <span class="vec">x</span> + <span style="color:#c0573a">b<sub style="font-style:normal;font-size:.5em">1</sub><sup style="font-style:normal;font-size:.5em">[1]</sup></span> )</span>
+          <span style="font-style:normal;color:#a99e8a;align-self:center">⋮</span>
+          <span>g( <span class="vec vecnavy" style="color:#2a3647">w</span><sub style="font-style:normal;font-size:.5em;color:#2a3647">25</sub><sup style="font-style:normal;font-size:.5em;color:#2a3647">[1]</sup> · <span class="vec">x</span> + <span style="color:#c0573a">b<sub style="font-style:normal;font-size:.5em">25</sub><sup style="font-style:normal;font-size:.5em">[1]</sup></span> )</span>
+        </div>
+      </div>
+    </div>
+    <!-- right: input grid -->
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:18px">
+      <div style="position:relative;width:300px;height:300px;border:3px solid #2a3647;border-radius:8px;background:#fff;background-image:repeating-linear-gradient(#e7ded0 0 1px,transparent 1px 37.5px),repeating-linear-gradient(90deg,#e7ded0 0 1px,transparent 1px 37.5px);display:flex;align-items:center;justify-content:center;overflow:hidden">
+        <span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:230px;color:#2a3647;line-height:1;transform:translateX(8px)">1</span>
+      </div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:21px;color:#8a8070">8 × 8 = 64 inputs · values 0–255</div>
+      <div style="background:#efe7d6;border-left:8px solid #c0573a;border-radius:12px;padding:22px 26px;text-align:left"><div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:25px;color:#c0573a;margin-bottom:6px">output</div><div style="font-size:24px;color:#5f5747;line-height:1.4">probability of being a handwritten "1"</div></div>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:20px;white-space:nowrap;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:16px;margin-top:14px"><span style="letter-spacing:.08em">NEURAL NETWORK IMPLEMENTATION</span><span>09 / 26</span></div>
+</section>
+
+<!-- ============================== 10 · DIGITS · LAYER 2 ============================== -->
+<section data-label="Digits·Layer 2" data-speaker-notes="Layer 2 takes layer 1's 25-dimensional output as its input and produces a 15-dimensional activation vector. Same rule, one layer deeper: each of the 15 units applies g to its weighted sum of a-superscript-1, plus a bias." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:74px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:18px;margin-bottom:16px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;letter-spacing:.04em;padding:10px 22px;border-radius:8px;white-space:nowrap">WORKED EXAMPLE</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:22px;letter-spacing:.2em;color:#a99e8a;font-weight:500;white-space:nowrap">HANDWRITTEN DIGITS · LAYER 2</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:68px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">Layer 2 takes layer 1's output</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 36px;max-width:1500px">The same rule, fed the previous layer's activation vector instead of the raw image.</p>
+
+  <div style="flex:1;display:flex;flex-direction:column;gap:54px;justify-content:center">
+    <!-- net (highlight layer 2) -->
+    <div style="display:flex;align-items:center;justify-content:center;gap:20px">
+      <span class="vec vecamber" style="font-size:30px;color:#c08a2e;font-weight:700;font-family:'Space Grotesk'">x</span>
+      <span style="font-size:34px;color:#c08a2e">⟶</span>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:7px"><div style="display:flex;flex-direction:column;gap:10px;padding:16px 12px;border:4px solid #2a3647;border-radius:26px;background:#fff"><span style="width:42px;height:42px;border-radius:50%;border:4px solid #2a3647"></span><span style="width:42px;height:42px;border-radius:50%;border:4px solid #2a3647"></span><span style="font-size:26px;color:#2a3647;line-height:.3">⋮</span><span style="width:42px;height:42px;border-radius:50%;border:4px solid #2a3647"></span></div><span style="font-size:21px;color:#1b1a17;font-weight:600;font-family:'Space Grotesk'">25 units</span></div>
+      <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:30px"><span style="font-family:'Spectral';font-style:italic;font-size:28px">a<sup style="font-style:normal;font-size:.6em">[1]</sup></span><span style="font-size:32px;color:#a99e8a">⟶</span></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:7px"><div style="display:flex;flex-direction:column;gap:10px;padding:16px 12px;border:5px solid #c0573a;border-radius:26px;background:#fbeee8;box-shadow:0 0 0 6px rgba(192,87,58,.12)"><span style="width:42px;height:42px;border-radius:50%;border:4px solid #c0573a"></span><span style="width:42px;height:42px;border-radius:50%;border:4px solid #c0573a"></span><span style="font-size:26px;color:#c0573a;line-height:.3">⋮</span><span style="width:42px;height:42px;border-radius:50%;border:4px solid #c0573a"></span></div><span style="font-size:21px;color:#c0573a;font-weight:600;font-family:'Space Grotesk'">15 units</span></div>
+      <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:30px"><span style="font-family:'Spectral';font-style:italic;font-size:28px">a<sup style="font-style:normal;font-size:.6em">[2]</sup></span><span style="font-size:32px;color:#a99e8a">⟶</span></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:7px"><div style="padding:14px;border:4px solid #2a3647;border-radius:22px;background:#fff"><span style="width:42px;height:42px;border-radius:50%;border:4px solid #2a3647;display:block"></span></div><span style="font-size:21px;color:#1b1a17;font-weight:600;font-family:'Space Grotesk'">1 unit</span></div>
+      <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:30px"><span style="font-family:'Spectral';font-style:italic;font-size:28px;color:#c0573a">a<sup style="font-style:normal;font-size:.6em">[3]</sup></span><span style="font-size:32px;color:#c0573a">⟶</span></div>
+    </div>
+    <!-- a2 formula -->
+    <div style="display:flex;align-items:center;gap:20px;justify-content:center;font-family:'Spectral',serif;font-style:italic;font-size:38px;white-space:nowrap">
+      <span class="vec" style="color:#c0573a">a</span><sup style="font-style:normal;font-size:.5em;color:#c0573a">[2]</sup>
+      <span style="font-style:normal">=</span>
+      <div style="border-left:4px solid #2a3647;border-right:4px solid #2a3647;border-radius:6px;padding:26px 36px;display:flex;flex-direction:column;gap:12px;align-items:flex-start">
+        <span>g( <span class="vec vecnavy" style="color:#2a3647">w</span><sub style="font-style:normal;font-size:.5em;color:#2a3647">1</sub><sup style="font-style:normal;font-size:.5em;color:#2a3647">[2]</sup> · <span class="vec">a</span><sup style="font-style:normal;font-size:.5em">[1]</sup> + <span style="color:#c0573a">b<sub style="font-style:normal;font-size:.5em">1</sub><sup style="font-style:normal;font-size:.5em">[2]</sup></span> )</span>
+        <span style="font-style:normal;color:#a99e8a;align-self:center">⋮</span>
+        <span>g( <span class="vec vecnavy" style="color:#2a3647">w</span><sub style="font-style:normal;font-size:.5em;color:#2a3647">15</sub><sup style="font-style:normal;font-size:.5em;color:#2a3647">[2]</sup> · <span class="vec">a</span><sup style="font-style:normal;font-size:.5em">[1]</sup> + <span style="color:#c0573a">b<sub style="font-style:normal;font-size:.5em">15</sub><sup style="font-style:normal;font-size:.5em">[2]</sup></span> )</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:20px;white-space:nowrap;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:16px;margin-top:14px"><span style="letter-spacing:.08em">NEURAL NETWORK IMPLEMENTATION</span><span>10 / 26</span></div>
+</section>
+
+<!-- ============================== 11 · DIGITS · FORWARD PROP ============================== -->
+<section data-label="Forward Propagation" data-speaker-notes="Computing activations layer by layer from input to output is called forward propagation. The output a-superscript-3 is the network's function f(x) — here a single probability. To turn that probability into a decision, threshold at 0.5: if the output is at least 0.5, predict 1; otherwise predict 0." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:74px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:18px;margin-bottom:16px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;letter-spacing:.04em;padding:10px 22px;border-radius:8px;white-space:nowrap">WORKED EXAMPLE</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:22px;letter-spacing:.2em;color:#a99e8a;font-weight:500;white-space:nowrap">FORWARD PROPAGATION</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:68px;line-height:1.0;letter-spacing:-.03em;margin:0 0 24px">Forward propagation makes the prediction</h2>
+
+  <!-- forward banner + net -->
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:28px"><div style="flex:1;height:4px;background:linear-gradient(90deg,#ecd9b0,#c08a2e);border-radius:2px"></div><span style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;color:#c08a2e;letter-spacing:.08em;white-space:nowrap">FORWARD PROPAGATION ⟶</span></div>
+  <div style="flex:1;display:flex;gap:60px;align-items:center">
+    <div style="flex:1.3;display:flex;align-items:center;justify-content:center;gap:18px">
+      <span class="vec vecamber" style="font-size:28px;color:#c08a2e;font-weight:700;font-family:'Space Grotesk'">x</span>
+      <span style="font-size:32px;color:#c08a2e">⟶</span>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="display:flex;flex-direction:column;gap:9px;padding:14px 11px;border:4px solid #2a3647;border-radius:24px;background:#fff"><span style="width:36px;height:36px;border-radius:50%;border:4px solid #2a3647"></span><span style="width:36px;height:36px;border-radius:50%;border:4px solid #2a3647"></span><span style="font-size:22px;color:#2a3647;line-height:.3">⋮</span><span style="width:36px;height:36px;border-radius:50%;border:4px solid #2a3647"></span></div><span style="font-size:18px;color:#a99e8a;font-family:'Space Grotesk'">layer 1</span></div>
+      <span style="font-family:'Spectral';font-style:italic;font-size:24px;margin-bottom:24px">a<sup style="font-style:normal;font-size:.6em">[1]</sup></span>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="display:flex;flex-direction:column;gap:9px;padding:14px 11px;border:4px solid #2a3647;border-radius:24px;background:#fff"><span style="width:36px;height:36px;border-radius:50%;border:4px solid #2a3647"></span><span style="width:36px;height:36px;border-radius:50%;border:4px solid #2a3647"></span><span style="font-size:22px;color:#2a3647;line-height:.3">⋮</span><span style="width:36px;height:36px;border-radius:50%;border:4px solid #2a3647"></span></div><span style="font-size:18px;color:#a99e8a;font-family:'Space Grotesk'">layer 2</span></div>
+      <span style="font-family:'Spectral';font-style:italic;font-size:24px;margin-bottom:24px">a<sup style="font-style:normal;font-size:.6em">[2]</sup></span>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="padding:13px;border:5px solid #c0573a;border-radius:22px;background:#fbeee8;box-shadow:0 0 0 6px rgba(192,87,58,.12)"><span style="width:38px;height:38px;border-radius:50%;border:4px solid #c0573a;display:block"></span></div><span style="font-size:18px;color:#c0573a;font-weight:600;font-family:'Space Grotesk'">layer 3</span></div>
+      <div style="display:flex;flex-direction:column;align-items:flex-start;margin-bottom:24px;gap:2px"><span style="font-family:'Spectral';font-style:italic;font-size:26px;color:#c0573a">a<sup style="font-style:normal;font-size:.55em">[3]</sup> = f(x)</span></div>
+    </div>
+    <!-- decision -->
+    <div style="flex:1;display:flex;flex-direction:column;gap:22px">
+      <div style="background:#fbf9f4;border:2px solid #e2dac8;border-radius:14px;padding:26px 32px;font-family:'Spectral',serif;font-style:italic;font-size:36px;text-align:center;white-space:nowrap">is &nbsp;<span style="color:#c0573a">a<sub style="font-style:normal;font-size:.5em">1</sub><sup style="font-style:normal;font-size:.5em">[3]</sup></span>&nbsp; ≥ 0.5 ?</div>
+      <div style="display:flex;gap:20px">
+        <div style="flex:1;background:#1b1a17;color:#f3efe7;border-radius:14px;padding:24px 28px;text-align:center"><div style="font-family:'Space Grotesk';font-weight:600;font-size:22px;color:#9bc48a;margin-bottom:8px;letter-spacing:.06em">YES</div><div style="font-family:'Spectral';font-style:italic;font-size:38px">ŷ = 1</div><div style="font-family:'Archivo';font-size:22px;color:#a99e8a;margin-top:6px">it is a "1"</div></div>
+        <div style="flex:1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:14px;padding:24px 28px;text-align:center"><div style="font-family:'Space Grotesk';font-weight:600;font-size:22px;color:#c0573a;margin-bottom:8px;letter-spacing:.06em">NO</div><div style="font-family:'Spectral';font-style:italic;font-size:38px">ŷ = 0</div><div style="font-family:'Archivo';font-size:22px;color:#a99e8a;margin-top:6px">not a "1"</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:20px;white-space:nowrap;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:16px;margin-top:14px"><span style="letter-spacing:.08em">NEURAL NETWORK IMPLEMENTATION</span><span>11 / 26</span></div>
+</section>
+
+<!-- ============================== 12 · COFFEE · PROBLEM ============================== -->
+<section data-label="Coffee·Problem" data-speaker-notes="A friendlier example to introduce the code: coffee roasting. Two features — temperature and duration. Roasts in the sweet spot make good coffee; too cool, too hot, or too short fail. A tiny network with one hidden layer of three units and one output can learn this region. We'll feed it a single example: 200 degrees for 17 minutes." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:74px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:18px;margin-bottom:16px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;letter-spacing:.04em;padding:10px 22px;border-radius:8px;white-space:nowrap">TENSORFLOW · INFERENCE</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:22px;letter-spacing:.2em;color:#a99e8a;font-weight:500;white-space:nowrap">COFFEE ROASTING</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:72px;line-height:1.0;letter-spacing:-.03em;margin:0 0 26px">Will this roast make good coffee?</h2>
+
+  <div style="flex:1;display:flex;gap:60px;align-items:center">
+    <!-- scatter -->
+    <div style="flex:1.1;display:flex;justify-content:center">
+      <div style="position:relative;width:560px;height:440px;font-family:'Archivo',sans-serif">
+        <!-- axes -->
+        <div style="position:absolute;left:64px;top:8px;bottom:56px;width:3px;background:#2a3647"></div>
+        <div style="position:absolute;left:64px;right:8px;bottom:56px;height:3px;background:#2a3647"></div>
+        <!-- good region -->
+        <div style="position:absolute;left:150px;top:70px;width:300px;height:250px;background:rgba(192,87,58,.13);clip-path:polygon(0% 100%,18% 0%,100% 100%);border-radius:4px"></div>
+        <!-- marks: good (x) -->
+        <span style="position:absolute;left:250px;top:150px;color:#b23a22;font-size:34px;font-weight:700;transform:translate(-50%,-50%)">×</span>
+        <span style="position:absolute;left:300px;top:200px;color:#b23a22;font-size:34px;font-weight:700;transform:translate(-50%,-50%)">×</span>
+        <span style="position:absolute;left:340px;top:175px;color:#b23a22;font-size:34px;font-weight:700;transform:translate(-50%,-50%)">×</span>
+        <span style="position:absolute;left:280px;top:250px;color:#b23a22;font-size:34px;font-weight:700;transform:translate(-50%,-50%)">×</span>
+        <span style="position:absolute;left:360px;top:240px;color:#b23a22;font-size:34px;font-weight:700;transform:translate(-50%,-50%)">×</span>
+        <!-- marks: bad (o) -->
+        <span style="position:absolute;left:130px;top:70px;color:#2a3647;font-size:26px;transform:translate(-50%,-50%)">○</span>
+        <span style="position:absolute;left:230px;top:55px;color:#2a3647;font-size:26px;transform:translate(-50%,-50%)">○</span>
+        <span style="position:absolute;left:440px;top:90px;color:#2a3647;font-size:26px;transform:translate(-50%,-50%)">○</span>
+        <span style="position:absolute;left:110px;top:200px;color:#2a3647;font-size:26px;transform:translate(-50%,-50%)">○</span>
+        <span style="position:absolute;left:150px;top:330px;color:#2a3647;font-size:26px;transform:translate(-50%,-50%)">○</span>
+        <span style="position:absolute;left:280px;top:345px;color:#2a3647;font-size:26px;transform:translate(-50%,-50%)">○</span>
+        <span style="position:absolute;left:420px;top:330px;color:#2a3647;font-size:26px;transform:translate(-50%,-50%)">○</span>
+        <span style="position:absolute;left:480px;top:200px;color:#2a3647;font-size:26px;transform:translate(-50%,-50%)">○</span>
+        <!-- example point -->
+        <span style="position:absolute;left:215px;top:160px;width:20px;height:20px;background:#1f8a4d;border:3px solid #fbf9f4;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 3px #1f8a4d"></span>
+        <!-- region labels -->
+        <span style="position:absolute;left:300px;top:120px;color:#c0573a;font-weight:600;font-size:22px;transform:translate(-50%,-50%)">good coffee</span>
+        <!-- axis titles -->
+        <span style="position:absolute;left:-2px;top:40%;transform:rotate(-90deg) translateX(0);transform-origin:left;color:#6f6757;font-size:23px;font-weight:600;white-space:nowrap">Duration (min)</span>
+        <span style="position:absolute;left:64px;right:0;bottom:14px;text-align:center;color:#6f6757;font-size:23px;font-weight:600">Temperature (°C)</span>
+      </div>
+    </div>
+    <!-- net + example -->
+    <div style="flex:1;display:flex;flex-direction:column;gap:30px;align-items:center">
+      <div style="display:flex;align-items:center;gap:18px">
+        <div style="display:flex;align-items:center;gap:12px"><span class="vec vecamber" style="font-size:30px;color:#c08a2e;font-weight:700;font-family:'Space Grotesk'">x</span><span style="font-size:36px;color:#c08a2e">⟶</span></div>
+        <div style="display:flex;flex-direction:column;gap:16px;padding:20px 18px;border:4px solid #2a3647;border-radius:32px;background:#fff"><span style="width:54px;height:54px;border-radius:50%;border:5px solid #2a3647"></span><span style="width:54px;height:54px;border-radius:50%;border:5px solid #2a3647"></span><span style="width:54px;height:54px;border-radius:50%;border:5px solid #2a3647"></span></div>
+        <div style="display:flex;flex-direction:column;align-items:center"><span style="font-family:'Spectral';font-style:italic;font-size:26px">a<sup style="font-style:normal;font-size:.6em">[1]</sup></span><span style="font-size:36px;color:#a99e8a">⟶</span></div>
+        <div style="padding:18px;border:4px solid #2a3647;border-radius:26px;background:#fff"><span style="width:54px;height:54px;border-radius:50%;border:5px solid #c0573a;display:block"></span></div>
+        <div style="display:flex;flex-direction:column;align-items:center"><span style="font-family:'Spectral';font-style:italic;font-size:26px;color:#c0573a">a<sup style="font-style:normal;font-size:.6em">[2]</sup></span><span style="font-size:36px;color:#c0573a">⟶</span></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:18px;font-family:'Spectral',serif;font-style:italic;font-size:32px">
+        <span class="vec vecamber" style="color:#c08a2e">x</span><span style="font-style:normal">=</span>
+        <div style="border:3px solid #c08a2e;border-radius:10px;background:#fff;padding:14px 24px;font-family:'JetBrains Mono',monospace;font-style:normal;font-size:24px;color:#1b1a17;line-height:1.6"><span style="color:#8a8070">temp</span> &nbsp;200<br><span style="color:#8a8070">dur</span> &nbsp;&nbsp;&nbsp;17</div>
+      </div>
+      <div style="background:#fbf9f4;border:2px solid #e2dac8;border-radius:12px;padding:20px 28px;font-family:'Spectral',serif;font-style:italic;font-size:30px;white-space:nowrap">is &nbsp;<span style="color:#c0573a">a<sub style="font-style:normal;font-size:.5em">1</sub><sup style="font-style:normal;font-size:.5em">[2]</sup></span>&nbsp; ≥ 0.5 ? &nbsp;→&nbsp; <span style="font-style:normal;font-family:'Space Grotesk';font-weight:600;font-size:.8em">good / bad</span></div>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:20px;white-space:nowrap;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:16px;margin-top:14px"><span style="letter-spacing:.08em">NEURAL NETWORK IMPLEMENTATION</span><span>12 / 26</span></div>
+</section>
+
+<!-- ============================== 13 · COFFEE · LAYER 1 CODE ============================== -->
+<section data-label="Coffee·Code L1" data-speaker-notes="In TensorFlow, a layer is a Dense object: you state how many units and which activation. Calling that layer on an input computes its activations. Here layer_1 has three sigmoid units; applied to x it returns a1 — three numbers, say 0.2, 0.7, 0.3." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:74px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:18px;margin-bottom:16px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;letter-spacing:.04em;padding:10px 22px;border-radius:8px;white-space:nowrap">TENSORFLOW · INFERENCE</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:22px;letter-spacing:.2em;color:#a99e8a;font-weight:500;white-space:nowrap">LAYER 1</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:72px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">Compute the first layer</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 40px;max-width:1500px">A <span style="font-family:'JetBrains Mono',monospace;font-size:.9em;color:#c0573a">Dense</span> layer, called on the input, returns its activations.</p>
+
+  <div style="flex:1;display:flex;gap:64px;align-items:center">
+    <!-- net -->
+    <div style="flex:1;display:flex;align-items:center;justify-content:center;gap:18px">
+      <div style="display:flex;align-items:center;gap:10px"><span class="vec vecamber" style="font-size:28px;color:#c08a2e;font-weight:700;font-family:'Space Grotesk'">x</span><span style="font-size:34px;color:#c08a2e">⟶</span></div>
+      <div style="display:flex;flex-direction:column;gap:16px;padding:20px 18px;border:5px solid #c0573a;border-radius:32px;background:#fbeee8;box-shadow:0 0 0 6px rgba(192,87,58,.12)"><span style="width:52px;height:52px;border-radius:50%;border:5px solid #c0573a"></span><span style="width:52px;height:52px;border-radius:50%;border:5px solid #c0573a"></span><span style="width:52px;height:52px;border-radius:50%;border:5px solid #c0573a"></span></div>
+      <div style="display:flex;flex-direction:column;align-items:center"><span style="font-family:'Spectral';font-style:italic;font-size:24px">a<sup style="font-style:normal;font-size:.6em">[1]</sup></span><span style="font-size:34px;color:#a99e8a">⟶</span></div>
+      <div style="border:3px solid #2a3647;border-radius:10px;background:#fff;padding:12px 22px;font-family:'JetBrains Mono',monospace;font-size:26px;line-height:1.6;text-align:center">0.2<br>0.7<br>0.3</div>
+      <span style="font-size:32px;color:#a99e8a">⟶</span>
+      <div style="padding:16px;border:4px solid #2a3647;border-radius:24px;background:#fff"><span style="width:48px;height:48px;border-radius:50%;border:5px solid #c0573a;display:block"></span></div>
+    </div>
+    <!-- code -->
+    <div style="flex:1.15;background:#211d18;border-radius:16px;box-shadow:0 18px 40px rgba(40,30,18,.22);overflow:hidden">
+      <div style="background:#2c2720;padding:14px 26px;display:flex;align-items:center;gap:10px"><span style="width:13px;height:13px;border-radius:50%;background:#c0573a;display:inline-block"></span><span style="width:13px;height:13px;border-radius:50%;background:#d3a04a;display:inline-block"></span><span style="width:13px;height:13px;border-radius:50%;background:#7f9b6a;display:inline-block"></span><span style="font-family:'JetBrains Mono',monospace;font-size:20px;color:#8f8676;margin-left:12px">inference.py</span></div>
+      <div style="padding:40px 44px;font-family:'JetBrains Mono',monospace;font-size:28px;line-height:1.9;color:#ece3d2"><div style="color:#8f8676"># one example: 200°C, 17 min</div><div>x = <span style="color:#84b9c8">np</span>.<span style="color:#84b9c8">array</span>([[<span style="color:#e6bd76">200.0</span>, <span style="color:#e6bd76">17.0</span>]])</div><div>layer_1 = <span style="color:#84b9c8">Dense</span>(units=<span style="color:#e6bd76">3</span>, activation=<span style="color:#aec081">'sigmoid'</span>)</div><div>a1 = <span style="color:#84b9c8">layer_1</span>(x)</div></div>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:20px;white-space:nowrap;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:16px;margin-top:14px"><span style="letter-spacing:.08em">NEURAL NETWORK IMPLEMENTATION</span><span>13 / 26</span></div>
+</section>
+
+<!-- ============================== 14 · COFFEE · LAYER 2 CODE ============================== -->
+<section data-label="Coffee·Code L2" data-speaker-notes="The output layer is another Dense object — one unit, sigmoid — called on layer 1's activations. It returns a2, a single number like 0.8: the probability of good coffee." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:74px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:18px;margin-bottom:16px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;letter-spacing:.04em;padding:10px 22px;border-radius:8px;white-space:nowrap">TENSORFLOW · INFERENCE</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:22px;letter-spacing:.2em;color:#a99e8a;font-weight:500;white-space:nowrap">OUTPUT LAYER</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:72px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">Compute the output layer</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 40px;max-width:1500px">One sigmoid unit, fed layer 1's output, returns the probability.</p>
+
+  <div style="flex:1;display:flex;gap:64px;align-items:center">
+    <div style="flex:1;display:flex;align-items:center;justify-content:center;gap:18px">
+      <div style="display:flex;align-items:center;gap:10px"><span class="vec vecamber" style="font-size:28px;color:#c08a2e;font-weight:700;font-family:'Space Grotesk'">x</span><span style="font-size:34px;color:#c08a2e">⟶</span></div>
+      <div style="display:flex;flex-direction:column;gap:16px;padding:20px 18px;border:4px solid #2a3647;border-radius:32px;background:#fff"><span style="width:52px;height:52px;border-radius:50%;border:5px solid #2a3647"></span><span style="width:52px;height:52px;border-radius:50%;border:5px solid #2a3647"></span><span style="width:52px;height:52px;border-radius:50%;border:5px solid #2a3647"></span></div>
+      <div style="display:flex;flex-direction:column;align-items:center"><span style="font-family:'Spectral';font-style:italic;font-size:24px">a<sup style="font-style:normal;font-size:.6em">[1]</sup></span><span style="font-size:34px;color:#a99e8a">⟶</span></div>
+      <div style="padding:16px;border:5px solid #c0573a;border-radius:26px;background:#fbeee8;box-shadow:0 0 0 6px rgba(192,87,58,.12)"><span style="width:52px;height:52px;border-radius:50%;border:5px solid #c0573a;display:block"></span></div>
+      <div style="display:flex;flex-direction:column;align-items:center"><span style="font-family:'Spectral';font-style:italic;font-size:24px;color:#c0573a">a<sup style="font-style:normal;font-size:.6em">[2]</sup></span><span style="font-size:34px;color:#c0573a">⟶</span></div>
+      <div style="border:3px solid #c0573a;border-radius:10px;background:#fff;padding:14px 24px;font-family:'JetBrains Mono',monospace;font-size:30px;color:#c0573a;font-weight:500">0.8</div>
+    </div>
+    <div style="flex:1.15;background:#211d18;border-radius:16px;box-shadow:0 18px 40px rgba(40,30,18,.22);overflow:hidden">
+      <div style="background:#2c2720;padding:14px 26px;display:flex;align-items:center;gap:10px"><span style="width:13px;height:13px;border-radius:50%;background:#c0573a;display:inline-block"></span><span style="width:13px;height:13px;border-radius:50%;background:#d3a04a;display:inline-block"></span><span style="width:13px;height:13px;border-radius:50%;background:#7f9b6a;display:inline-block"></span><span style="font-family:'JetBrains Mono',monospace;font-size:20px;color:#8f8676;margin-left:12px">inference.py</span></div>
+      <div style="padding:34px 44px;font-family:'JetBrains Mono',monospace;font-size:27px;line-height:1.85;color:#ece3d2"><div style="opacity:.42">x = <span style="color:#84b9c8">np</span>.<span style="color:#84b9c8">array</span>([[<span style="color:#e6bd76">200.0</span>, <span style="color:#e6bd76">17.0</span>]])</div><div style="opacity:.42">layer_1 = <span style="color:#84b9c8">Dense</span>(units=<span style="color:#e6bd76">3</span>, activation=<span style="color:#aec081">'sigmoid'</span>)</div><div style="opacity:.42">a1 = <span style="color:#84b9c8">layer_1</span>(x)</div><div style="height:.6em"></div><div>layer_2 = <span style="color:#84b9c8">Dense</span>(units=<span style="color:#e6bd76">1</span>, activation=<span style="color:#aec081">'sigmoid'</span>)</div><div>a2 = <span style="color:#84b9c8">layer_2</span>(a1)</div></div>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:20px;white-space:nowrap;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:16px;margin-top:14px"><span style="letter-spacing:.08em">NEURAL NETWORK IMPLEMENTATION</span><span>14 / 26</span></div>
+</section>
+
+<!-- ============================== 15 · COFFEE · THRESHOLD ============================== -->
+<section data-label="Coffee·Decide" data-speaker-notes="Finally, threshold the probability. If a2 is at least 0.5, predict good coffee (yhat = 1); otherwise predict bad (yhat = 0). The whole inference path is three short statements plus a comparison." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:74px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:18px;margin-bottom:16px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;letter-spacing:.04em;padding:10px 22px;border-radius:8px;white-space:nowrap">TENSORFLOW · INFERENCE</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:22px;letter-spacing:.2em;color:#a99e8a;font-weight:500;white-space:nowrap">DECISION</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:72px;line-height:1.0;letter-spacing:-.03em;margin:0 0 40px">Threshold to a decision</h2>
+
+  <div style="flex:1;display:flex;gap:64px;align-items:center">
+    <!-- decision tree -->
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:28px">
+      <div style="background:#fbf9f4;border:2px solid #e2dac8;border-radius:14px;padding:28px 40px;font-family:'Spectral',serif;font-style:italic;font-size:42px;white-space:nowrap">is &nbsp;<span style="color:#c0573a">a<sub style="font-style:normal;font-size:.5em">1</sub><sup style="font-style:normal;font-size:.5em">[2]</sup></span>&nbsp; ≥ 0.5 ?</div>
+      <div style="display:flex;gap:24px;width:100%">
+        <div style="flex:1;background:#1b1a17;color:#f3efe7;border-radius:14px;padding:26px;text-align:center"><div style="font-family:'Space Grotesk';font-weight:600;font-size:22px;color:#9bc48a;margin-bottom:8px;letter-spacing:.06em">YES</div><div style="font-family:'Spectral';font-style:italic;font-size:40px">ŷ = 1</div><div style="font-family:'Archivo';font-size:22px;color:#a99e8a;margin-top:6px">good coffee</div></div>
+        <div style="flex:1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:14px;padding:26px;text-align:center"><div style="font-family:'Space Grotesk';font-weight:600;font-size:22px;color:#c0573a;margin-bottom:8px;letter-spacing:.06em">NO</div><div style="font-family:'Spectral';font-style:italic;font-size:40px">ŷ = 0</div><div style="font-family:'Archivo';font-size:22px;color:#a99e8a;margin-top:6px">bad coffee</div></div>
+      </div>
+    </div>
+    <!-- code -->
+    <div style="flex:1;background:#211d18;border-radius:16px;box-shadow:0 18px 40px rgba(40,30,18,.22);overflow:hidden">
+      <div style="background:#2c2720;padding:14px 26px;display:flex;align-items:center;gap:10px"><span style="width:13px;height:13px;border-radius:50%;background:#c0573a;display:inline-block"></span><span style="width:13px;height:13px;border-radius:50%;background:#d3a04a;display:inline-block"></span><span style="width:13px;height:13px;border-radius:50%;background:#7f9b6a;display:inline-block"></span><span style="font-family:'JetBrains Mono',monospace;font-size:20px;color:#8f8676;margin-left:12px">inference.py</span></div>
+      <div style="padding:42px 44px;font-family:'JetBrains Mono',monospace;font-size:33px;line-height:1.9;color:#ece3d2"><div><span style="color:#e0936b">if</span> a2 &gt;= <span style="color:#e6bd76">0.5</span>:</div><div>&nbsp;&nbsp;&nbsp;&nbsp;yhat = <span style="color:#e6bd76">1</span></div><div><span style="color:#e0936b">else</span>:</div><div>&nbsp;&nbsp;&nbsp;&nbsp;yhat = <span style="color:#e6bd76">0</span></div></div>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:20px;white-space:nowrap;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:16px;margin-top:14px"><span style="letter-spacing:.08em">NEURAL NETWORK IMPLEMENTATION</span><span>15 / 26</span></div>
+</section>
+
+<!-- ============================== 16 · DIGITS TF · LAYER 1 ============================== -->
+<section data-label="Digits TF·L1" data-speaker-notes="The identical code scales straight up to the digit network. Only the numbers change: layer 1 now has 25 units. The input x is the flattened image of pixel intensities. Same Dense call, same pattern." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:74px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:18px;margin-bottom:16px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;letter-spacing:.04em;padding:10px 22px;border-radius:8px;white-space:nowrap">TENSORFLOW · DIGITS</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:22px;letter-spacing:.2em;color:#a99e8a;font-weight:500;white-space:nowrap">LAYER 1</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:72px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">The same code, scaled up</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 38px;max-width:1500px">Only the unit counts change — the call is identical.</p>
+
+  <div style="flex:1;display:flex;gap:60px;align-items:center">
+    <div style="flex:1;display:flex;align-items:center;justify-content:center;gap:16px">
+      <div style="display:flex;align-items:center;gap:8px"><span class="vec vecamber" style="font-size:26px;color:#c08a2e;font-weight:700;font-family:'Space Grotesk'">x</span><span style="font-size:30px;color:#c08a2e">⟶</span></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="display:flex;flex-direction:column;gap:9px;padding:14px 11px;border:5px solid #c0573a;border-radius:24px;background:#fbeee8;box-shadow:0 0 0 5px rgba(192,87,58,.12)"><span style="width:34px;height:34px;border-radius:50%;border:4px solid #c0573a"></span><span style="width:34px;height:34px;border-radius:50%;border:4px solid #c0573a"></span><span style="font-size:22px;color:#c0573a;line-height:.3">⋮</span><span style="width:34px;height:34px;border-radius:50%;border:4px solid #c0573a"></span></div><span style="font-size:19px;color:#c0573a;font-weight:600;font-family:'Space Grotesk'">25</span></div>
+      <span style="font-family:'Spectral';font-style:italic;font-size:22px;margin-bottom:22px">a<sup style="font-style:normal;font-size:.6em">[1]</sup></span>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="display:flex;flex-direction:column;gap:9px;padding:14px 11px;border:4px solid #2a3647;border-radius:24px;background:#fff"><span style="width:34px;height:34px;border-radius:50%;border:4px solid #2a3647"></span><span style="width:34px;height:34px;border-radius:50%;border:4px solid #2a3647"></span><span style="font-size:22px;color:#2a3647;line-height:.3">⋮</span><span style="width:34px;height:34px;border-radius:50%;border:4px solid #2a3647"></span></div><span style="font-size:19px;color:#1b1a17;font-weight:600;font-family:'Space Grotesk'">15</span></div>
+      <span style="font-family:'Spectral';font-style:italic;font-size:22px;margin-bottom:22px">a<sup style="font-style:normal;font-size:.6em">[2]</sup></span>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="padding:12px;border:4px solid #2a3647;border-radius:20px;background:#fff"><span style="width:34px;height:34px;border-radius:50%;border:4px solid #2a3647;display:block"></span></div><span style="font-size:19px;color:#1b1a17;font-weight:600;font-family:'Space Grotesk'">1</span></div>
+      <span style="font-family:'Spectral';font-style:italic;font-size:22px;margin-bottom:22px;color:#c0573a">a<sup style="font-style:normal;font-size:.6em">[3]</sup></span>
+    </div>
+    <div style="flex:1.25;background:#211d18;border-radius:16px;box-shadow:0 18px 40px rgba(40,30,18,.22);overflow:hidden">
+      <div style="background:#2c2720;padding:14px 26px;display:flex;align-items:center;gap:10px"><span style="width:13px;height:13px;border-radius:50%;background:#c0573a;display:inline-block"></span><span style="width:13px;height:13px;border-radius:50%;background:#d3a04a;display:inline-block"></span><span style="width:13px;height:13px;border-radius:50%;background:#7f9b6a;display:inline-block"></span><span style="font-family:'JetBrains Mono',monospace;font-size:20px;color:#8f8676;margin-left:12px">digits.py</span></div>
+      <div style="padding:40px 44px;font-family:'JetBrains Mono',monospace;font-size:27px;line-height:1.9;color:#ece3d2"><div>x = <span style="color:#84b9c8">np</span>.<span style="color:#84b9c8">array</span>([[<span style="color:#e6bd76">0.</span>,...,<span style="color:#e6bd76">245</span>,...,<span style="color:#e6bd76">0</span>]])</div><div>layer_1 = <span style="color:#84b9c8">Dense</span>(units=<span style="color:#e6bd76">25</span>, activation=<span style="color:#aec081">'sigmoid'</span>)</div><div>a1 = <span style="color:#84b9c8">layer_1</span>(x)</div></div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:20px;white-space:nowrap;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:16px;margin-top:14px"><span style="letter-spacing:.08em">NEURAL NETWORK IMPLEMENTATION</span><span>16 / 26</span></div>
+</section>
+
+<!-- ============================== 17 · DIGITS TF · LAYER 2 ============================== -->
+<section data-label="Digits TF·L2" data-speaker-notes="Layer 2: 15 units, fed a1. Notice the rhythm — define a Dense layer, call it on the previous activations, name the result. Each layer is two lines." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:74px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:18px;margin-bottom:16px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;letter-spacing:.04em;padding:10px 22px;border-radius:8px;white-space:nowrap">TENSORFLOW · DIGITS</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:22px;letter-spacing:.2em;color:#a99e8a;font-weight:500;white-space:nowrap">LAYER 2</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:72px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">Stack the second layer</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 38px;max-width:1500px">Define, call, name — two lines per layer.</p>
+
+  <div style="flex:1;display:flex;gap:60px;align-items:center">
+    <div style="flex:1;display:flex;align-items:center;justify-content:center;gap:16px">
+      <div style="display:flex;align-items:center;gap:8px"><span class="vec vecamber" style="font-size:26px;color:#c08a2e;font-weight:700;font-family:'Space Grotesk'">x</span><span style="font-size:30px;color:#c08a2e">⟶</span></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="display:flex;flex-direction:column;gap:9px;padding:14px 11px;border:4px solid #2a3647;border-radius:24px;background:#fff"><span style="width:34px;height:34px;border-radius:50%;border:4px solid #2a3647"></span><span style="width:34px;height:34px;border-radius:50%;border:4px solid #2a3647"></span><span style="font-size:22px;color:#2a3647;line-height:.3">⋮</span><span style="width:34px;height:34px;border-radius:50%;border:4px solid #2a3647"></span></div><span style="font-size:19px;color:#1b1a17;font-weight:600;font-family:'Space Grotesk'">25</span></div>
+      <span style="font-family:'Spectral';font-style:italic;font-size:22px;margin-bottom:22px">a<sup style="font-style:normal;font-size:.6em">[1]</sup></span>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="display:flex;flex-direction:column;gap:9px;padding:14px 11px;border:5px solid #c0573a;border-radius:24px;background:#fbeee8;box-shadow:0 0 0 5px rgba(192,87,58,.12)"><span style="width:34px;height:34px;border-radius:50%;border:4px solid #c0573a"></span><span style="width:34px;height:34px;border-radius:50%;border:4px solid #c0573a"></span><span style="font-size:22px;color:#c0573a;line-height:.3">⋮</span><span style="width:34px;height:34px;border-radius:50%;border:4px solid #c0573a"></span></div><span style="font-size:19px;color:#c0573a;font-weight:600;font-family:'Space Grotesk'">15</span></div>
+      <span style="font-family:'Spectral';font-style:italic;font-size:22px;margin-bottom:22px">a<sup style="font-style:normal;font-size:.6em">[2]</sup></span>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="padding:12px;border:4px solid #2a3647;border-radius:20px;background:#fff"><span style="width:34px;height:34px;border-radius:50%;border:4px solid #2a3647;display:block"></span></div><span style="font-size:19px;color:#1b1a17;font-weight:600;font-family:'Space Grotesk'">1</span></div>
+      <span style="font-family:'Spectral';font-style:italic;font-size:22px;margin-bottom:22px;color:#c0573a">a<sup style="font-style:normal;font-size:.6em">[3]</sup></span>
+    </div>
+    <div style="flex:1.25;background:#211d18;border-radius:16px;box-shadow:0 18px 40px rgba(40,30,18,.22);overflow:hidden">
+      <div style="background:#2c2720;padding:14px 26px;display:flex;align-items:center;gap:10px"><span style="width:13px;height:13px;border-radius:50%;background:#c0573a;display:inline-block"></span><span style="width:13px;height:13px;border-radius:50%;background:#d3a04a;display:inline-block"></span><span style="width:13px;height:13px;border-radius:50%;background:#7f9b6a;display:inline-block"></span><span style="font-family:'JetBrains Mono',monospace;font-size:20px;color:#8f8676;margin-left:12px">digits.py</span></div>
+      <div style="padding:36px 44px;font-family:'JetBrains Mono',monospace;font-size:27px;line-height:1.85;color:#ece3d2"><div style="opacity:.42">x = <span style="color:#84b9c8">np</span>.<span style="color:#84b9c8">array</span>([[<span style="color:#e6bd76">0.</span>,...,<span style="color:#e6bd76">245</span>,...,<span style="color:#e6bd76">0</span>]])</div><div style="opacity:.42">layer_1 = <span style="color:#84b9c8">Dense</span>(units=<span style="color:#e6bd76">25</span>, activation=<span style="color:#aec081">'sigmoid'</span>)</div><div style="opacity:.42">a1 = <span style="color:#84b9c8">layer_1</span>(x)</div><div style="height:.6em"></div><div>layer_2 = <span style="color:#84b9c8">Dense</span>(units=<span style="color:#e6bd76">15</span>, activation=<span style="color:#aec081">'sigmoid'</span>)</div><div>a2 = <span style="color:#84b9c8">layer_2</span>(a1)</div></div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:20px;white-space:nowrap;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:16px;margin-top:14px"><span style="letter-spacing:.08em">NEURAL NETWORK IMPLEMENTATION</span><span>17 / 26</span></div>
+</section>
+
+<!-- ============================== 18 · DIGITS TF · LAYER 3 ============================== -->
+<section data-label="Digits TF·L3" data-speaker-notes="Layer 3 is the output: one unit, fed a2, producing a3 — the probability the image is a '1'." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:74px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:18px;margin-bottom:16px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;letter-spacing:.04em;padding:10px 22px;border-radius:8px;white-space:nowrap">TENSORFLOW · DIGITS</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:22px;letter-spacing:.2em;color:#a99e8a;font-weight:500;white-space:nowrap">OUTPUT LAYER</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:72px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">And the output layer</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 38px;max-width:1500px">One sigmoid unit produces the final probability a3.</p>
+
+  <div style="flex:1;display:flex;gap:60px;align-items:center">
+    <div style="flex:1;display:flex;align-items:center;justify-content:center;gap:16px">
+      <div style="display:flex;align-items:center;gap:8px"><span class="vec vecamber" style="font-size:26px;color:#c08a2e;font-weight:700;font-family:'Space Grotesk'">x</span><span style="font-size:30px;color:#c08a2e">⟶</span></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="display:flex;flex-direction:column;gap:9px;padding:14px 11px;border:4px solid #2a3647;border-radius:24px;background:#fff"><span style="width:34px;height:34px;border-radius:50%;border:4px solid #2a3647"></span><span style="width:34px;height:34px;border-radius:50%;border:4px solid #2a3647"></span><span style="font-size:22px;color:#2a3647;line-height:.3">⋮</span><span style="width:34px;height:34px;border-radius:50%;border:4px solid #2a3647"></span></div><span style="font-size:19px;color:#1b1a17;font-weight:600;font-family:'Space Grotesk'">25</span></div>
+      <span style="font-family:'Spectral';font-style:italic;font-size:22px;margin-bottom:22px">a<sup style="font-style:normal;font-size:.6em">[1]</sup></span>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="display:flex;flex-direction:column;gap:9px;padding:14px 11px;border:4px solid #2a3647;border-radius:24px;background:#fff"><span style="width:34px;height:34px;border-radius:50%;border:4px solid #2a3647"></span><span style="width:34px;height:34px;border-radius:50%;border:4px solid #2a3647"></span><span style="font-size:22px;color:#2a3647;line-height:.3">⋮</span><span style="width:34px;height:34px;border-radius:50%;border:4px solid #2a3647"></span></div><span style="font-size:19px;color:#1b1a17;font-weight:600;font-family:'Space Grotesk'">15</span></div>
+      <span style="font-family:'Spectral';font-style:italic;font-size:22px;margin-bottom:22px">a<sup style="font-style:normal;font-size:.6em">[2]</sup></span>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="padding:12px;border:5px solid #c0573a;border-radius:20px;background:#fbeee8;box-shadow:0 0 0 5px rgba(192,87,58,.12)"><span style="width:34px;height:34px;border-radius:50%;border:4px solid #c0573a;display:block"></span></div><span style="font-size:19px;color:#c0573a;font-weight:600;font-family:'Space Grotesk'">1</span></div>
+      <span style="font-family:'Spectral';font-style:italic;font-size:22px;margin-bottom:22px;color:#c0573a">a<sup style="font-style:normal;font-size:.6em">[3]</sup></span>
+    </div>
+    <div style="flex:1.25;background:#211d18;border-radius:16px;box-shadow:0 18px 40px rgba(40,30,18,.22);overflow:hidden">
+      <div style="background:#2c2720;padding:14px 26px;display:flex;align-items:center;gap:10px"><span style="width:13px;height:13px;border-radius:50%;background:#c0573a;display:inline-block"></span><span style="width:13px;height:13px;border-radius:50%;background:#d3a04a;display:inline-block"></span><span style="width:13px;height:13px;border-radius:50%;background:#7f9b6a;display:inline-block"></span><span style="font-family:'JetBrains Mono',monospace;font-size:20px;color:#8f8676;margin-left:12px">digits.py</span></div>
+      <div style="padding:30px 44px;font-family:'JetBrains Mono',monospace;font-size:26px;line-height:1.8;color:#ece3d2"><div style="opacity:.38">x = <span style="color:#84b9c8">np</span>.<span style="color:#84b9c8">array</span>([[<span style="color:#e6bd76">0.</span>,...,<span style="color:#e6bd76">245</span>,...,<span style="color:#e6bd76">0</span>]])</div><div style="opacity:.38">layer_1 = <span style="color:#84b9c8">Dense</span>(units=<span style="color:#e6bd76">25</span>, activation=<span style="color:#aec081">'sigmoid'</span>)</div><div style="opacity:.38">a1 = <span style="color:#84b9c8">layer_1</span>(x)</div><div style="opacity:.38">layer_2 = <span style="color:#84b9c8">Dense</span>(units=<span style="color:#e6bd76">15</span>, activation=<span style="color:#aec081">'sigmoid'</span>)</div><div style="opacity:.38">a2 = <span style="color:#84b9c8">layer_2</span>(a1)</div><div style="height:.5em"></div><div>layer_3 = <span style="color:#84b9c8">Dense</span>(units=<span style="color:#e6bd76">1</span>, activation=<span style="color:#aec081">'sigmoid'</span>)</div><div>a3 = <span style="color:#84b9c8">layer_3</span>(a2)</div></div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:20px;white-space:nowrap;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:16px;margin-top:14px"><span style="letter-spacing:.08em">NEURAL NETWORK IMPLEMENTATION</span><span>18 / 26</span></div>
+</section>
+
+<!-- ============================== 19 · DIGITS TF · THRESHOLD ============================== -->
+<section data-label="Digits TF·Decide" data-speaker-notes="And the same threshold closes it out: if a3 is at least 0.5, predict the digit is a 1, else 0. The inference recipe is identical regardless of network size." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:74px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:18px;margin-bottom:16px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;letter-spacing:.04em;padding:10px 22px;border-radius:8px;white-space:nowrap">TENSORFLOW · DIGITS</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:22px;letter-spacing:.2em;color:#a99e8a;font-weight:500;white-space:nowrap">DECISION</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:72px;line-height:1.0;letter-spacing:-.03em;margin:0 0 40px">Same threshold, any network</h2>
+
+  <div style="flex:1;display:flex;gap:64px;align-items:center">
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:28px">
+      <div style="background:#fbf9f4;border:2px solid #e2dac8;border-radius:14px;padding:28px 40px;font-family:'Spectral',serif;font-style:italic;font-size:42px;white-space:nowrap">is &nbsp;<span style="color:#c0573a">a<sub style="font-style:normal;font-size:.5em">1</sub><sup style="font-style:normal;font-size:.5em">[3]</sup></span>&nbsp; ≥ 0.5 ?</div>
+      <div style="display:flex;gap:24px;width:100%">
+        <div style="flex:1;background:#1b1a17;color:#f3efe7;border-radius:14px;padding:26px;text-align:center"><div style="font-family:'Space Grotesk';font-weight:600;font-size:22px;color:#9bc48a;margin-bottom:8px;letter-spacing:.06em">YES</div><div style="font-family:'Spectral';font-style:italic;font-size:40px">ŷ = 1</div><div style="font-family:'Archivo';font-size:22px;color:#a99e8a;margin-top:6px">digit is "1"</div></div>
+        <div style="flex:1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:14px;padding:26px;text-align:center"><div style="font-family:'Space Grotesk';font-weight:600;font-size:22px;color:#c0573a;margin-bottom:8px;letter-spacing:.06em">NO</div><div style="font-family:'Spectral';font-style:italic;font-size:40px">ŷ = 0</div><div style="font-family:'Archivo';font-size:22px;color:#a99e8a;margin-top:6px">not a "1"</div></div>
+      </div>
+    </div>
+    <div style="flex:1;background:#211d18;border-radius:16px;box-shadow:0 18px 40px rgba(40,30,18,.22);overflow:hidden">
+      <div style="background:#2c2720;padding:14px 26px;display:flex;align-items:center;gap:10px"><span style="width:13px;height:13px;border-radius:50%;background:#c0573a;display:inline-block"></span><span style="width:13px;height:13px;border-radius:50%;background:#d3a04a;display:inline-block"></span><span style="width:13px;height:13px;border-radius:50%;background:#7f9b6a;display:inline-block"></span><span style="font-family:'JetBrains Mono',monospace;font-size:20px;color:#8f8676;margin-left:12px">digits.py</span></div>
+      <div style="padding:42px 44px;font-family:'JetBrains Mono',monospace;font-size:33px;line-height:1.9;color:#ece3d2"><div><span style="color:#e0936b">if</span> a3 &gt;= <span style="color:#e6bd76">0.5</span>:</div><div>&nbsp;&nbsp;&nbsp;&nbsp;yhat = <span style="color:#e6bd76">1</span></div><div><span style="color:#e0936b">else</span>:</div><div>&nbsp;&nbsp;&nbsp;&nbsp;yhat = <span style="color:#e6bd76">0</span></div></div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:20px;white-space:nowrap;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:16px;margin-top:14px"><span style="letter-spacing:.08em">NEURAL NETWORK IMPLEMENTATION</span><span>19 / 26</span></div>
+</section>
+
+<!-- ============================== 20 · BUILD · DEFINE LAYERS ============================== -->
+<section data-label="Build·Define" data-speaker-notes="So far we computed layer by layer by hand. TensorFlow lets us assemble the whole network as one object. First, define the layers — same Dense calls as before, for the coffee network: three units, then one." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:74px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:18px;margin-bottom:16px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;letter-spacing:.04em;padding:10px 22px;border-radius:8px;white-space:nowrap">BUILDING IN TENSORFLOW</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:22px;letter-spacing:.2em;color:#a99e8a;font-weight:500;white-space:nowrap">DEFINE LAYERS</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:72px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">Define the layers</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 40px;max-width:1500px">The same <span style="font-family:'JetBrains Mono',monospace;font-size:.9em;color:#c0573a">Dense</span> objects — about to be stacked into one model.</p>
+
+  <div style="flex:1;display:flex;gap:64px;align-items:center">
+    <div style="flex:1;display:flex;align-items:center;justify-content:center;gap:18px">
+      <div style="display:flex;align-items:center;gap:10px"><span class="vec vecamber" style="font-size:28px;color:#c08a2e;font-weight:700;font-family:'Space Grotesk'">x</span><span style="font-size:34px;color:#c08a2e">⟶</span></div>
+      <div style="display:flex;flex-direction:column;gap:16px;padding:20px 18px;border:4px solid #2a3647;border-radius:32px;background:#fff"><span style="width:52px;height:52px;border-radius:50%;border:5px solid #2a3647"></span><span style="width:52px;height:52px;border-radius:50%;border:5px solid #2a3647"></span><span style="width:52px;height:52px;border-radius:50%;border:5px solid #2a3647"></span></div>
+      <div style="display:flex;flex-direction:column;align-items:center"><span style="font-family:'Spectral';font-style:italic;font-size:24px">a<sup style="font-style:normal;font-size:.6em">[1]</sup></span><span style="font-size:34px;color:#a99e8a">⟶</span></div>
+      <div style="padding:16px;border:4px solid #2a3647;border-radius:26px;background:#fff"><span style="width:52px;height:52px;border-radius:50%;border:5px solid #c0573a;display:block"></span></div>
+      <div style="display:flex;flex-direction:column;align-items:center"><span style="font-family:'Spectral';font-style:italic;font-size:24px;color:#c0573a">a<sup style="font-style:normal;font-size:.6em">[2]</sup></span><span style="font-size:34px;color:#c0573a">⟶</span></div>
+    </div>
+    <div style="flex:1.2;background:#211d18;border-radius:16px;box-shadow:0 18px 40px rgba(40,30,18,.22);overflow:hidden">
+      <div style="background:#2c2720;padding:14px 26px;display:flex;align-items:center;gap:10px"><span style="width:13px;height:13px;border-radius:50%;background:#c0573a;display:inline-block"></span><span style="width:13px;height:13px;border-radius:50%;background:#d3a04a;display:inline-block"></span><span style="width:13px;height:13px;border-radius:50%;background:#7f9b6a;display:inline-block"></span><span style="font-family:'JetBrains Mono',monospace;font-size:20px;color:#8f8676;margin-left:12px">model.py</span></div>
+      <div style="padding:40px 44px;font-family:'JetBrains Mono',monospace;font-size:28px;line-height:1.9;color:#ece3d2"><div>x = <span style="color:#84b9c8">np</span>.<span style="color:#84b9c8">array</span>([[<span style="color:#e6bd76">200.0</span>, <span style="color:#e6bd76">17.0</span>]])</div><div style="height:.5em"></div><div>layer_1 = <span style="color:#84b9c8">Dense</span>(units=<span style="color:#e6bd76">3</span>, activation=<span style="color:#aec081">"sigmoid"</span>)</div><div>layer_2 = <span style="color:#84b9c8">Dense</span>(units=<span style="color:#e6bd76">1</span>, activation=<span style="color:#aec081">"sigmoid"</span>)</div></div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:20px;white-space:nowrap;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:16px;margin-top:14px"><span style="letter-spacing:.08em">NEURAL NETWORK IMPLEMENTATION</span><span>20 / 26</span></div>
+</section>
+
+<!-- ============================== 21 · BUILD · SEQUENTIAL + TRAIN (COFFEE) ============================== -->
+<section data-label="Build·Sequential" data-speaker-notes="Sequential strings the layers into a model. Give it training data x and targets y, call compile and fit to train, and predict on new examples. We'll cover compile and fit in depth next week — today, notice how little code defines and runs the whole network." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:68px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:18px;margin-bottom:14px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;letter-spacing:.04em;padding:10px 22px;border-radius:8px;white-space:nowrap">BUILDING IN TENSORFLOW</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:22px;letter-spacing:.2em;color:#a99e8a;font-weight:500;white-space:nowrap">STACK · TRAIN · PREDICT</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:64px;line-height:1.0;letter-spacing:-.03em;margin:0 0 28px">Stack, train, predict</h2>
+
+  <div style="flex:1;display:flex;gap:48px;align-items:center">
+    <!-- training data -->
+    <div style="flex:.7">
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;color:#6f6757;margin-bottom:14px">Training data</div>
+      <div style="border:2px solid #e2dac8;border-radius:14px;overflow:hidden;font-family:'JetBrains Mono',monospace;font-size:26px;background:#fbf9f4">
+        <div style="display:flex;background:#ece4d5;font-weight:700;border-bottom:2px solid #e2dac8"><span style="flex:1;padding:14px 18px;border-right:1.5px solid #e2dac8">temp</span><span style="flex:1;padding:14px 18px;border-right:1.5px solid #e2dac8">dur</span><span style="width:90px;padding:14px 18px;color:#c0573a">y</span></div>
+        <div style="display:flex;border-bottom:1.5px solid #efe7d6"><span style="flex:1;padding:13px 18px;border-right:1.5px solid #efe7d6">200</span><span style="flex:1;padding:13px 18px;border-right:1.5px solid #efe7d6">17</span><span style="width:90px;padding:13px 18px;color:#c0573a">1</span></div>
+        <div style="display:flex;border-bottom:1.5px solid #efe7d6"><span style="flex:1;padding:13px 18px;border-right:1.5px solid #efe7d6">120</span><span style="flex:1;padding:13px 18px;border-right:1.5px solid #efe7d6">5</span><span style="width:90px;padding:13px 18px;color:#c0573a">0</span></div>
+        <div style="display:flex;border-bottom:1.5px solid #efe7d6"><span style="flex:1;padding:13px 18px;border-right:1.5px solid #efe7d6">425</span><span style="flex:1;padding:13px 18px;border-right:1.5px solid #efe7d6">20</span><span style="width:90px;padding:13px 18px;color:#c0573a">0</span></div>
+        <div style="display:flex"><span style="flex:1;padding:13px 18px;border-right:1.5px solid #efe7d6">212</span><span style="flex:1;padding:13px 18px;border-right:1.5px solid #efe7d6">18</span><span style="width:90px;padding:13px 18px;color:#c0573a">1</span></div>
+      </div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:21px;color:#a99e8a;margin-top:12px">4 examples × 2 features</div>
+    </div>
+    <!-- code -->
+    <div style="flex:1.25;background:#211d18;border-radius:16px;box-shadow:0 18px 40px rgba(40,30,18,.22);overflow:hidden">
+      <div style="background:#2c2720;padding:12px 26px;display:flex;align-items:center;gap:10px"><span style="width:12px;height:12px;border-radius:50%;background:#c0573a;display:inline-block"></span><span style="width:12px;height:12px;border-radius:50%;background:#d3a04a;display:inline-block"></span><span style="width:12px;height:12px;border-radius:50%;background:#7f9b6a;display:inline-block"></span><span style="font-family:'JetBrains Mono',monospace;font-size:19px;color:#8f8676;margin-left:12px">model.py</span></div>
+      <div style="padding:26px 40px;font-family:'JetBrains Mono',monospace;font-size:24px;line-height:1.72;color:#ece3d2"><div><span style="color:#e0936b">from</span> tensorflow.keras <span style="color:#e0936b">import</span> Sequential</div><div style="height:.4em"></div><div>model = <span style="color:#84b9c8">Sequential</span>([layer_1, layer_2])</div><div style="height:.4em"></div><div>x = <span style="color:#84b9c8">np</span>.<span style="color:#84b9c8">array</span>([[<span style="color:#e6bd76">200.0</span>, <span style="color:#e6bd76">17.0</span>],</div><div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#e6bd76">120.0</span>, <span style="color:#e6bd76">5.0</span>],</div><div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#e6bd76">425.0</span>, <span style="color:#e6bd76">20.0</span>],</div><div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#e6bd76">212.0</span>, <span style="color:#e6bd76">18.0</span>]])</div><div>y = <span style="color:#84b9c8">np</span>.<span style="color:#84b9c8">array</span>([<span style="color:#e6bd76">1</span>,<span style="color:#e6bd76">0</span>,<span style="color:#e6bd76">0</span>,<span style="color:#e6bd76">1</span>])</div><div style="height:.4em"></div><div>model.<span style="color:#84b9c8">compile</span>(...)&nbsp;&nbsp;<span style="color:#8f8676"># next week</span></div><div>model.<span style="color:#84b9c8">fit</span>(x, y)</div><div>model.<span style="color:#84b9c8">predict</span>(x_new)</div></div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:20px;white-space:nowrap;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:14px;margin-top:12px"><span style="letter-spacing:.08em">NEURAL NETWORK IMPLEMENTATION</span><span>21 / 26</span></div>
+</section>
+
+<!-- ============================== 22 · BUILD · DIGIT MODEL ============================== -->
+<section data-label="Build·Digits" data-speaker-notes="The digit network, the same way: three Dense layers passed to Sequential, then compile, fit on the image data, and predict. The structure is identical to the coffee model — just more units and more data." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:68px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:18px;margin-bottom:14px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;letter-spacing:.04em;padding:10px 22px;border-radius:8px;white-space:nowrap">BUILDING IN TENSORFLOW</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:22px;letter-spacing:.2em;color:#a99e8a;font-weight:500;white-space:nowrap">THE DIGIT MODEL</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:64px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">The digit network in TensorFlow</h2>
+  <p style="font-size:28px;color:#6f6757;margin:0 0 26px;max-width:1500px">Three layers into <span style="font-family:'JetBrains Mono',monospace;font-size:.9em;color:#c0573a">Sequential</span> — same recipe, more units.</p>
+
+  <div style="flex:1;display:flex;gap:48px;align-items:center">
+    <div style="flex:.85;display:flex;flex-direction:column;align-items:center;gap:16px">
+      <div style="display:flex;align-items:center;justify-content:center;gap:12px">
+        <span class="vec vecamber" style="font-size:24px;color:#c08a2e;font-weight:700;font-family:'Space Grotesk'">x</span><span style="font-size:28px;color:#c08a2e">⟶</span>
+        <div style="display:flex;flex-direction:column;gap:8px;padding:13px 10px;border:4px solid #2a3647;border-radius:22px;background:#fff"><span style="width:30px;height:30px;border-radius:50%;border:4px solid #2a3647"></span><span style="width:30px;height:30px;border-radius:50%;border:4px solid #2a3647"></span><span style="font-size:20px;color:#2a3647;line-height:.3">⋮</span><span style="width:30px;height:30px;border-radius:50%;border:4px solid #2a3647"></span></div>
+        <span style="font-size:26px;color:#a99e8a">⟶</span>
+        <div style="display:flex;flex-direction:column;gap:8px;padding:13px 10px;border:4px solid #2a3647;border-radius:22px;background:#fff"><span style="width:30px;height:30px;border-radius:50%;border:4px solid #2a3647"></span><span style="width:30px;height:30px;border-radius:50%;border:4px solid #2a3647"></span><span style="font-size:20px;color:#2a3647;line-height:.3">⋮</span><span style="width:30px;height:30px;border-radius:50%;border:4px solid #2a3647"></span></div>
+        <span style="font-size:26px;color:#a99e8a">⟶</span>
+        <div style="padding:11px;border:4px solid #2a3647;border-radius:18px;background:#fff"><span style="width:30px;height:30px;border-radius:50%;border:4px solid #c0573a;display:block"></span></div>
+        <span style="font-size:30px;color:#c0573a">⟶</span>
+      </div>
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:22px;color:#a99e8a">25 → 15 → 1 units</div>
+    </div>
+    <div style="flex:1.2;background:#211d18;border-radius:16px;box-shadow:0 18px 40px rgba(40,30,18,.22);overflow:hidden">
+      <div style="background:#2c2720;padding:12px 26px;display:flex;align-items:center;gap:10px"><span style="width:12px;height:12px;border-radius:50%;background:#c0573a;display:inline-block"></span><span style="width:12px;height:12px;border-radius:50%;background:#d3a04a;display:inline-block"></span><span style="width:12px;height:12px;border-radius:50%;background:#7f9b6a;display:inline-block"></span><span style="font-family:'JetBrains Mono',monospace;font-size:19px;color:#8f8676;margin-left:12px">digits.py</span></div>
+      <div style="padding:24px 40px;font-family:'JetBrains Mono',monospace;font-size:23px;line-height:1.68;color:#ece3d2"><div>layer_1 = <span style="color:#84b9c8">Dense</span>(units=<span style="color:#e6bd76">25</span>, activation=<span style="color:#aec081">"sigmoid"</span>)</div><div>layer_2 = <span style="color:#84b9c8">Dense</span>(units=<span style="color:#e6bd76">15</span>, activation=<span style="color:#aec081">"sigmoid"</span>)</div><div>layer_3 = <span style="color:#84b9c8">Dense</span>(units=<span style="color:#e6bd76">1</span>,&nbsp;&nbsp;activation=<span style="color:#aec081">"sigmoid"</span>)</div><div>model = <span style="color:#84b9c8">Sequential</span>([layer_1, layer_2, layer_3])</div><div style="height:.4em"></div><div>model.<span style="color:#84b9c8">compile</span>(...)</div><div>model.<span style="color:#84b9c8">fit</span>(x, y)</div><div>model.<span style="color:#84b9c8">predict</span>(x_new)</div></div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:20px;white-space:nowrap;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:14px;margin-top:12px"><span style="letter-spacing:.08em">NEURAL NETWORK IMPLEMENTATION</span><span>22 / 26</span></div>
+</section>
+
+<!-- ============================== 23 · BUILD · COMPACT ============================== -->
+<section data-label="Build·Compact" data-speaker-notes="In practice you'll often see the layers written inline inside Sequential, without naming each one. It's the same model, more compact. This is the idiomatic form you'll use from here on." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:74px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:18px;margin-bottom:16px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;letter-spacing:.04em;padding:10px 22px;border-radius:8px;white-space:nowrap">BUILDING IN TENSORFLOW</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:22px;letter-spacing:.2em;color:#a99e8a;font-weight:500;white-space:nowrap">IDIOMATIC FORM</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:72px;line-height:1.0;letter-spacing:-.03em;margin:0 0 8px">A more compact form</h2>
+  <p style="font-size:30px;color:#6f6757;margin:0 0 36px;max-width:1500px">Define the layers inline — the same network, the way you'll usually write it.</p>
+
+  <div style="flex:1;display:flex;justify-content:center;align-items:center">
+    <div style="width:1180px;background:#211d18;border-radius:16px;box-shadow:0 18px 44px rgba(40,30,18,.24);overflow:hidden">
+      <div style="background:#2c2720;padding:14px 28px;display:flex;align-items:center;gap:10px"><span style="width:13px;height:13px;border-radius:50%;background:#c0573a;display:inline-block"></span><span style="width:13px;height:13px;border-radius:50%;background:#d3a04a;display:inline-block"></span><span style="width:13px;height:13px;border-radius:50%;background:#7f9b6a;display:inline-block"></span><span style="font-family:'JetBrains Mono',monospace;font-size:20px;color:#8f8676;margin-left:12px">digits.py</span></div>
+      <div style="padding:40px 52px;font-family:'JetBrains Mono',monospace;font-size:29px;line-height:1.78;color:#ece3d2"><div>model = <span style="color:#84b9c8">Sequential</span>([</div><div>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#84b9c8">Dense</span>(units=<span style="color:#e6bd76">25</span>, activation=<span style="color:#aec081">"sigmoid"</span>),</div><div>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#84b9c8">Dense</span>(units=<span style="color:#e6bd76">15</span>, activation=<span style="color:#aec081">"sigmoid"</span>),</div><div>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#84b9c8">Dense</span>(units=<span style="color:#e6bd76">1</span>,&nbsp;&nbsp;activation=<span style="color:#aec081">"sigmoid"</span>)])</div><div style="height:.5em"></div><div>model.<span style="color:#84b9c8">compile</span>(...)</div><div>model.<span style="color:#84b9c8">fit</span>(x, y)</div><div>model.<span style="color:#84b9c8">predict</span>(x_new)</div></div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:20px;white-space:nowrap;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:16px;margin-top:14px"><span style="letter-spacing:.08em">NEURAL NETWORK IMPLEMENTATION</span><span>23 / 26</span></div>
+</section>
+
+<!-- ============================== 24 · FROM SCRATCH · BY HAND ============================== -->
+<section data-label="Scratch·By Hand" data-speaker-notes="To demystify the framework, here's forward propagation in plain NumPy. Each unit in layer 1 has its own weight vector and bias. Compute z as the dot product of weights with x plus the bias, then apply the sigmoid. Stack the three results into the activation vector a1. The output unit does the same on a1." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:64px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:18px;margin-bottom:12px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;letter-spacing:.04em;padding:10px 22px;border-radius:8px;white-space:nowrap">FROM SCRATCH · NUMPY</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:22px;letter-spacing:.2em;color:#a99e8a;font-weight:500;white-space:nowrap">FORWARD PROP BY HAND</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:60px;line-height:1.0;letter-spacing:-.03em;margin:0 0 4px">Forward propagation, by hand</h2>
+  <p style="font-size:27px;color:#6f6757;margin:0 0 20px;max-width:1560px">Each unit: a dot product, a bias, a sigmoid. <span style="font-family:'Spectral';font-style:italic">a<sub style="font-size:.6em">j</sub><sup style="font-size:.6em">[1]</sup> = g(<span class="vec vecnavy">w</span><sub style="font-size:.6em">j</sub><sup style="font-size:.6em">[1]</sup> · <span class="vec">x</span> + b<sub style="font-size:.6em">j</sub><sup style="font-size:.6em">[1]</sup>)</span></p>
+
+  <div style="flex:1;display:flex;flex-direction:column;gap:18px;justify-content:center">
+    <!-- layer 1: 3 units -->
+    <div style="background:#211d18;border-radius:16px;box-shadow:0 16px 36px rgba(40,30,18,.22);overflow:hidden">
+      <div style="background:#2c2720;padding:11px 26px;display:flex;align-items:center;gap:10px"><span style="width:12px;height:12px;border-radius:50%;background:#c0573a;display:inline-block"></span><span style="width:12px;height:12px;border-radius:50%;background:#d3a04a;display:inline-block"></span><span style="width:12px;height:12px;border-radius:50%;background:#7f9b6a;display:inline-block"></span><span style="font-family:'JetBrains Mono',monospace;font-size:18px;color:#8f8676;margin-left:12px">scratch.py — layer 1</span></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding:24px 34px;font-family:'JetBrains Mono',monospace;font-size:20px;line-height:1.65;color:#ece3d2">
+        <div><div style="color:#c0573a;font-weight:700">unit 1</div><div>w1_1 = <span style="color:#84b9c8">np</span>.<span style="color:#84b9c8">array</span>([<span style="color:#e6bd76">1</span>, <span style="color:#e6bd76">2</span>])</div><div>b1_1 = <span style="color:#84b9c8">np</span>.<span style="color:#84b9c8">array</span>([<span style="color:#e6bd76">-1</span>])</div><div>z1_1 = <span style="color:#84b9c8">np</span>.<span style="color:#84b9c8">dot</span>(w1_1, x)+b1_1</div><div>a1_1 = <span style="color:#84b9c8">sigmoid</span>(z1_1)</div></div>
+        <div><div style="color:#c0573a;font-weight:700">unit 2</div><div>w1_2 = <span style="color:#84b9c8">np</span>.<span style="color:#84b9c8">array</span>([<span style="color:#e6bd76">-3</span>, <span style="color:#e6bd76">4</span>])</div><div>b1_2 = <span style="color:#84b9c8">np</span>.<span style="color:#84b9c8">array</span>([<span style="color:#e6bd76">1</span>])</div><div>z1_2 = <span style="color:#84b9c8">np</span>.<span style="color:#84b9c8">dot</span>(w1_2, x)+b1_2</div><div>a1_2 = <span style="color:#84b9c8">sigmoid</span>(z1_2)</div></div>
+        <div><div style="color:#c0573a;font-weight:700">unit 3</div><div>w1_3 = <span style="color:#84b9c8">np</span>.<span style="color:#84b9c8">array</span>([<span style="color:#e6bd76">5</span>, <span style="color:#e6bd76">-6</span>])</div><div>b1_3 = <span style="color:#84b9c8">np</span>.<span style="color:#84b9c8">array</span>([<span style="color:#e6bd76">2</span>])</div><div>z1_3 = <span style="color:#84b9c8">np</span>.<span style="color:#84b9c8">dot</span>(w1_3, x)+b1_3</div><div>a1_3 = <span style="color:#84b9c8">sigmoid</span>(z1_3)</div></div>
+      </div>
+      <div style="border-top:1.5px solid #3a342b;padding:18px 34px;font-family:'JetBrains Mono',monospace;font-size:21px;color:#ece3d2">a1 = <span style="color:#84b9c8">np</span>.<span style="color:#84b9c8">array</span>([a1_1, a1_2, a1_3])&nbsp;&nbsp;<span style="color:#8f8676"># the layer's output vector</span></div>
+    </div>
+    <!-- output unit -->
+    <div style="display:flex;gap:24px;align-items:center">
+      <div style="flex:1;background:#fbf9f4;border:2px solid #e2dac8;border-radius:14px;padding:18px 30px;font-family:'JetBrains Mono',monospace;font-size:20px;line-height:1.7;color:#1b1a17"><span style="color:#c0573a;font-weight:700">output unit&nbsp;&nbsp;</span>w2_1 = <span style="color:#b5832b">np</span>.array([<span style="color:#b5832b">-7</span>, <span style="color:#b5832b">8</span>]) &nbsp; b2_1 = <span style="color:#b5832b">np</span>.array([<span style="color:#b5832b">3</span>]) &nbsp; z2_1 = <span style="color:#b5832b">np</span>.dot(w2_1, a1)+b2_1 &nbsp; a2_1 = sigmoid(z2_1)</div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:20px;white-space:nowrap;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:14px;margin-top:10px"><span style="letter-spacing:.08em">NEURAL NETWORK IMPLEMENTATION</span><span>24 / 26</span></div>
+</section>
+
+<!-- ============================== 25 · FROM SCRATCH · GENERALIZE ============================== -->
+<section data-label="Scratch·Generalize" data-speaker-notes="We can capture the whole pattern in two functions. dense loops over the units of a layer: pull out each column of the weight matrix W, dot it with the input, add the bias, apply g. sequential just chains dense calls layer by layer. Note the convention: lowercase w is a vector, capital W is the layer's full weight matrix." style="width:100%;height:100%;background:#f3efe7;color:#1b1a17;font-family:'Archivo',sans-serif;padding:64px 104px;display:flex;flex-direction:column">
+  <div style="display:flex;align-items:center;gap:18px;margin-bottom:12px">
+    <span style="background:#1b1a17;color:#f3efe7;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:22px;letter-spacing:.04em;padding:10px 22px;border-radius:8px;white-space:nowrap">FROM SCRATCH · NUMPY</span>
+    <span style="font-family:'Space Grotesk',sans-serif;font-size:22px;letter-spacing:.2em;color:#a99e8a;font-weight:500;white-space:nowrap">GENERALIZE</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:60px;line-height:1.0;letter-spacing:-.03em;margin:0 0 6px">Two functions: dense() and sequential()</h2>
+  <p style="font-size:27px;color:#6f6757;margin:0 0 20px;max-width:1560px">Lowercase <span style="font-family:'JetBrains Mono',monospace;font-size:.85em">w</span> is a vector; capital <span style="font-family:'JetBrains Mono',monospace;font-size:.85em;color:#c0573a">W</span> is the layer's weight matrix.</p>
+
+  <div style="flex:1;display:flex;gap:26px;align-items:stretch">
+    <!-- params -->
+    <div style="flex:.78;background:#fbf9f4;border:2px solid #e2dac8;border-radius:14px;padding:26px 28px;display:flex;flex-direction:column;gap:16px">
+      <div style="font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:23px;color:#6f6757">Parameters</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:20px;line-height:1.7;color:#1b1a17"><div><span style="color:#c0573a;font-weight:700">W</span> = np.array([</div><div>&nbsp;&nbsp;&nbsp;&nbsp;[<span style="color:#b5832b">1</span>, <span style="color:#b5832b">-3</span>, <span style="color:#b5832b">5</span>],</div><div>&nbsp;&nbsp;&nbsp;&nbsp;[<span style="color:#b5832b">2</span>, <span style="color:#b5832b">4</span>, <span style="color:#b5832b">-6</span>]])</div></div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:18px;color:#a99e8a">2 × 3 matrix</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:20px;line-height:1.7;color:#1b1a17"><div>b = np.array([<span style="color:#b5832b">-1</span>,<span style="color:#b5832b">1</span>,<span style="color:#b5832b">2</span>])</div><div>a_in = np.array([<span style="color:#b5832b">-2</span>,<span style="color:#b5832b">4</span>])</div></div>
+    </div>
+    <!-- dense -->
+    <div style="flex:1.15;background:#211d18;border-radius:14px;box-shadow:0 16px 36px rgba(40,30,18,.22);overflow:hidden;display:flex;flex-direction:column">
+      <div style="background:#2c2720;padding:11px 24px;font-family:'JetBrains Mono',monospace;font-size:18px;color:#8f8676">dense()</div>
+      <div style="padding:24px 30px;font-family:'JetBrains Mono',monospace;font-size:21px;line-height:1.72;color:#ece3d2"><div><span style="color:#e0936b">def</span> <span style="color:#84b9c8">dense</span>(a_in, W, b, g):</div><div>&nbsp;&nbsp;&nbsp;&nbsp;units = W.shape[<span style="color:#e6bd76">1</span>]</div><div>&nbsp;&nbsp;&nbsp;&nbsp;a_out = <span style="color:#84b9c8">np</span>.<span style="color:#84b9c8">zeros</span>(units)</div><div>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#e0936b">for</span> j <span style="color:#e0936b">in</span> <span style="color:#84b9c8">range</span>(units):</div><div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;w = W[:, j]</div><div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;z = <span style="color:#84b9c8">np</span>.<span style="color:#84b9c8">dot</span>(w, a_in) + b[j]</div><div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;a_out[j] = <span style="color:#84b9c8">g</span>(z)</div><div>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#e0936b">return</span> a_out</div></div>
+    </div>
+    <!-- sequential -->
+    <div style="flex:1.08;background:#211d18;border-radius:14px;box-shadow:0 16px 36px rgba(40,30,18,.22);overflow:hidden;display:flex;flex-direction:column">
+      <div style="background:#2c2720;padding:11px 24px;font-family:'JetBrains Mono',monospace;font-size:18px;color:#8f8676">sequential()</div>
+      <div style="padding:24px 30px;font-family:'JetBrains Mono',monospace;font-size:21px;line-height:1.72;color:#ece3d2"><div><span style="color:#e0936b">def</span> <span style="color:#84b9c8">sequential</span>(x):</div><div>&nbsp;&nbsp;&nbsp;&nbsp;a1 = <span style="color:#84b9c8">dense</span>(x,&nbsp;&nbsp;W1, b1, g)</div><div>&nbsp;&nbsp;&nbsp;&nbsp;a2 = <span style="color:#84b9c8">dense</span>(a1, W2, b2, g)</div><div>&nbsp;&nbsp;&nbsp;&nbsp;a3 = <span style="color:#84b9c8">dense</span>(a2, W3, b3, g)</div><div>&nbsp;&nbsp;&nbsp;&nbsp;a4 = <span style="color:#84b9c8">dense</span>(a3, W4, b4, g)</div><div>&nbsp;&nbsp;&nbsp;&nbsp;f_x = a4</div><div>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#e0936b">return</span> f_x</div></div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Space Grotesk',sans-serif;font-size:20px;white-space:nowrap;color:#a99e8a;border-top:2px solid #e2dac8;padding-top:14px;margin-top:10px"><span style="letter-spacing:.08em">NEURAL NETWORK IMPLEMENTATION</span><span>25 / 26</span></div>
+</section>
+
+<!-- ============================== 26 · Q&A / CREDITS ============================== -->
+<section data-label="Q&amp;A" data-speaker-notes="That's Week 1. We covered the architecture of a neural network, the activation rule and forward propagation, how to build and run a model in a few lines of TensorFlow, and how to implement it from scratch in NumPy. Next week: training — what compile and fit actually do. Questions?" style="width:100%;height:100%;background:#1b1a17;color:#f3efe7;font-family:'Archivo',sans-serif;padding:120px 130px;display:flex;flex-direction:column;justify-content:center;position:relative">
+  <div style="display:flex;gap:16px;margin-bottom:48px">
+    <span style="background:#c0573a;color:#fbf7ef;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;padding:14px 28px;border-radius:8px;white-space:nowrap">WRAP-UP</span>
+    <span style="border:2px solid #4a443a;color:#a99e8a;font-family:'Space Grotesk',sans-serif;font-weight:500;font-size:24px;letter-spacing:.12em;padding:12px 28px;border-radius:8px;white-space:nowrap">WEEK 1</span>
+  </div>
+  <h2 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:132px;line-height:.96;letter-spacing:-.035em;margin:0 0 44px">Questions?</h2>
+
+  <div style="display:flex;gap:18px;margin-bottom:56px;flex-wrap:wrap">
+    <div style="background:#252118;border:1px solid #3a342b;border-radius:12px;padding:22px 28px"><div style="font-family:'Space Grotesk';font-weight:600;font-size:24px;color:#c0573a;margin-bottom:6px">Architecture</div><div style="font-size:22px;color:#a99e8a">layers of neurons</div></div>
+    <div style="background:#252118;border:1px solid #3a342b;border-radius:12px;padding:22px 28px"><div style="font-family:'Space Grotesk';font-weight:600;font-size:24px;color:#c0573a;margin-bottom:6px">Forward propagation</div><div style="font-size:22px;color:#a99e8a">the activation rule</div></div>
+    <div style="background:#252118;border:1px solid #3a342b;border-radius:12px;padding:22px 28px"><div style="font-family:'Space Grotesk';font-weight:600;font-size:24px;color:#c0573a;margin-bottom:6px">TensorFlow</div><div style="font-size:22px;color:#a99e8a">Dense · Sequential</div></div>
+    <div style="background:#252118;border:1px solid #3a342b;border-radius:12px;padding:22px 28px"><div style="font-family:'Space Grotesk';font-weight:600;font-size:24px;color:#c0573a;margin-bottom:6px">From scratch</div><div style="font-size:22px;color:#a99e8a">dense() in NumPy</div></div>
+  </div>
+
+  <div style="position:absolute;bottom:120px;left:130px;right:130px;display:flex;justify-content:space-between;align-items:flex-end;border-top:2px solid #3a342b;padding-top:28px">
+    <div style="font-family:'Space Grotesk',sans-serif;font-size:25px;color:#e7ddcb;font-weight:600;line-height:1.4">Universidad Sergio Arboleda<br><span style="color:#8a8070;font-weight:400;font-family:'Archivo',sans-serif">Maestría en Analítica y Gerencia de Datos</span></div>
+    <div style="text-align:right;font-family:'Archivo',sans-serif;font-size:21px;color:#8a8070;line-height:1.5">Next week: <span style="color:#e7ddcb">Only God Knows</span><br>Material adapted from DeepLearning.AI course content</div>
+  </div>
+</section>
+
+</x-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body></html>

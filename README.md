@@ -4,7 +4,8 @@ Hands-on learning material for an **AI / Machine Learning workshop**: slide deck
 sequence of Google Colab labs that take you from a neural network written in NumPy to modern
 time-series forecasting models.
 
-- **Decks**: the course presentation, split by topic, with speaker notes, plus the "The Film — AI 2040 Plan A" deck.
+- **Decks**: a course hub and six lecture decks, from motivation to building an AI agent (most with speaker
+  notes), plus the "The Film — AI 2040 Plan A" deck.
 - **Labs (L0 to L5)**: Jupyter notebooks designed to run in **Google Colab**, with no manual uploads
   and no Google Drive mounting. Each lab sets up its own helper files and data.
 
@@ -14,15 +15,18 @@ time-series forecasting models.
 
 ```
 aiml-workshop/
-├── decks/                         Slide decks, one self-contained folder per deck
-│   ├── Course Presentation/             course hub (HTML) and full deck (PDF)
-│   ├── Intro & Motivation/              slides, images and the Week 1 .pptx source
-│   ├── Neural Network Implementation/
-│   ├── Activation Functions/
-│   ├── Regularization, Bias and Variance/
-│   ├── Advanced Neural Networks/
-│   ├── ▶ The Film — AI 2040 Plan A-html/   "AI 2040 Plan A" film deck (Main.dc.html is the entry point)
-│   └── README.md                        what is in each folder and how to view the decks
+├── decks/                         Slide decks: course pages side by side, sharing scripts and media
+│   ├── Course Presentation.dc.html              course hub, start here
+│   ├── Intro & Motivation.dc.html               Module 1
+│   ├── Neural Network Implementation.dc.html    Module 2
+│   ├── Activation Functions.dc.html             Module 3
+│   ├── Regularization, Bias and Variance.dc.html   Module 4
+│   ├── Advanced Neural Networks.dc.html         Module 5
+│   ├── Building an AI Agent.dc.html             Module 6
+│   ├── support.js, deck-stage.js                shared runtime and slide viewer
+│   ├── media/, pptx_media/, vendor/             images and MathJax used by the decks
+│   ├── ▶ The Film — AI 2040 Plan A-html/        "AI 2040 Plan A" film deck (Main.dc.html is the entry point)
+│   └── README.md                                what each file is and how to view the decks
 ├── labs/
 │   ├── L0. Neural Network from Scratch/
 │   ├── L1. Neural Network/
@@ -58,13 +62,25 @@ Each lab folder contains its notebook(s) plus whatever the notebook needs next t
 
 ### Decks
 
-Open `decks/Course Presentation/Course Presentation.pdf` for the full deck. The `.dc.html` decks need a local web
-server (a page opened straight from disk may not run). Start at the course hub, which links to each lecture:
+The `.dc.html` decks need a local web server (a page opened straight from disk may not run) and an internet
+connection. Start at the course hub, which links to each lecture:
 
 ```bash
 cd decks
-python3 -m http.server      # then open http://localhost:8000/Course%20Presentation/Course%20Presentation.dc.html
+python3 -m http.server      # then open http://localhost:8000/Course%20Presentation.dc.html
 ```
+
+| Module | Deck | Labs |
+|---|---|---|
+| 1 | Intro & Motivation | none (discussion-led) |
+| 2 | Neural Network Implementation | L0.1, L1.1, L1.2, L2.1 |
+| 3 | Activation Functions | L3.1 |
+| 4 | Regularization, Bias and Variance | L4.1, L4.2 |
+| 5 | Advanced Neural Networks | L5.1, L5.2 |
+| 6 | Building an AI Agent | none (in-class exercises) |
+
+To get a PDF of a deck, open it and use the browser's Print, then Save as PDF. Slide controls and the contents
+of the folder are described in [`decks/README.md`](decks/README.md).
 
 The **AI 2040 Plan A** deck lives in its own folder, `decks/▶ The Film — AI 2040 Plan A-html/`. Serve that
 folder the same way and open `Main.dc.html` (a timeline of per-year pages, `Y2027` to `Y2040`, and the
